@@ -88,7 +88,7 @@ var FBOPS={
  },
  checkin:function(b){return fbMyRid().then(function(rid){var d=Math.max(0,Math.min(99999,b.days|0));return FB.db.collection('residents').doc(rid).set({ciDays:d,ciLast:String(b.last||'').slice(0,10)},{merge:true})}).then(function(){return{ok:true}})},
  photo_list:function(){return fbMyRid().catch(function(){return null}).then(function(me){return FB.db.collection('photos').orderBy('ts','desc').limit(80).get().then(function(q){
-  return{items:q.docs.map(function(d){var o=d.data();o.id=d.id;o.mine=!!me&&o.rid===me;if(!FB.isAdmin)delete o.rid;return o})}})})},
+  return{items:q.docs.map(function(d){var o=d.data();o.id=d.id;o.mine=!!me&&o.rid===me;if(!FB.isAdmin)delete o.rid;return o}).filter(function(o){return FB.isAdmin||(o.reports|0)<2})}})})},
  photo_img:function(b){return FB.db.collection('photoimg').doc(b.id).get().then(function(d){return{img:d.exists?d.data().img:''}})},
  photo_post:function(b){return fbMyRid().then(function(rid){
   var id=fbId('p'),t=fbNow();
@@ -96,6 +96,7 @@ var FBOPS={
    return FB.db.collection('photos').doc(id).set({th:String(b.th),cap:String(b.cap||'').slice(0,40),tag:String(b.tag||'').slice(0,8),place:String(b.place||'').slice(0,20),likes:0,rid:rid,ts:t})});
  }).then(function(){return{ok:true}})},
  photo_like:function(b){return FB.db.collection('photos').doc(b.id).update({likes:firebase.firestore.FieldValue.increment(1)}).then(function(){return{ok:true}})},
+ photo_report:function(b){return FB.db.collection('photos').doc(b.id).update({reports:firebase.firestore.FieldValue.increment(1)}).then(function(){return{ok:true}})},
  photo_del:function(b){return Promise.all([FB.db.collection('photos').doc(b.id).delete(),FB.db.collection('photoimg').doc(b.id).delete()]).then(function(){return{ok:true}})},
  pc_send:function(b){return fbMyRid().then(function(rid){
   var tos=b.to;if(!tos||tos==='any'){return fbAll('residents',400).then(function(L){L=L.filter(function(x){return x.id!==rid});if(!L.length)throw fbErr(409,{error:'nobody'});return L[Math.floor(Math.random()*L.length)].id})}return tos})

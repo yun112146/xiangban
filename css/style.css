@@ -669,3 +669,8 @@ label.sw input{width:22px;height:22px;flex:0 0 auto}
 .pcx{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:16px;color:#5d7a69;cursor:pointer}
 .pcard.mini{--r:-1deg}
 .pcre{width:100%;margin-top:10px;min-height:44px}
+
+.phed{position:relative;border-radius:14px;overflow:hidden;background:#eef4ef;margin:4px 0 8px}.phed canvas{display:block;width:100%;height:auto}.phed canvas.edit{outline:3px solid #3FA766;outline-offset:-3px;cursor:crosshair}
+.phbox{position:absolute;border:2px dashed #fff;background:rgba(63,167,102,.28);pointer-events:none;box-shadow:0 0 0 1px #3FA766}
+.phtools{display:flex;gap:8px;flex-wrap:wrap}.phtools .btn{flex:1;min-width:0;padding:0 8px;font-size:calc(15px*var(--u));min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center}.phtools .btn.on{background:#3FA766;color:#fff}
+.phst{font-size:calc(14px*var(--u))!important;color:#4b6a58;margin:8px 0 0!important}
