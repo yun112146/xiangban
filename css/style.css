@@ -571,3 +571,29 @@ b,h1,h2,h3,h4,.btn{font-weight:700}
 @media (max-height:700px){.hp2 .hh svg{width:auto;max-height:105px}.hp2{padding-bottom:4px}.hp2 .hsg{transform:scale(.85)}}
 @media (max-height:700px){.hp2{height:150px;margin:4px 0 8px}.hp2 .hh{margin-bottom:22px}.hp2 .hh svg{max-height:96px}}
 .hp2{border:0;background:linear-gradient(#EAF8C8 0 30%,#EAF2FA 30% 100%)}
+
+/* ===== 公佈欄 / 郵筒：跟其他畫面一樣輕柔 ===== */
+.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:2px -2px 12px;padding:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border:0;background:#F0F5F2;color:#4F7A63;font-weight:500;border-radius:999px;padding:9px 16px;min-height:0;font-size:calc(16px*var(--u));box-shadow:none;white-space:nowrap}
+.tabs button.on{background:#3FA766;color:#fff;box-shadow:0 3px 10px rgba(63,167,102,.3)}
+.card{border:0;background:#F7FAF8;border-radius:20px;box-shadow:none;padding:16px}
+.card h4{font-weight:700;color:#23503A}.card p{color:#5E7C6C}
+.tag,.pk{border:0;border-radius:999px;background:#E3F2E8;color:#2D6B4A;font-weight:500;padding:2px 10px}
+.lv{border:0;border-radius:999px;font-weight:500;color:#2D5A44;padding:2px 10px}.lv1{background:#DDF1E3}.lv2{background:#DCEBF7}.lv3{background:#F9E3DC}
+.btn.pk{background:#E9826B;color:#fff}
+.btn.sm{border-radius:14px;padding:10px 16px;min-height:0}
+.opt{border:0;background:#F5F9F6;border-radius:18px;padding:14px;box-shadow:none}
+.opt.on{background:#E3F2E8;box-shadow:0 0 0 2px #3FA766;border:0}
+.opt b{font-weight:500;color:#23503A}.opt small{color:#7C9A8A}
+.warn{background:#FCEFE9;border:0;border-radius:14px;color:#8A4B3A}
+.okmsg{color:#2D8A56;font-weight:500}
+.dots i,.steps i{border-radius:3px;background:#E2EBE5}.dots i.on,.steps i.on{background:#3FA766}
+.vmi{border-bottom:1px solid #E6EEE9}
+label.sw{width:auto;height:auto;border-radius:0;box-shadow:none;background:none;display:flex;gap:10px;align-items:center;font-size:calc(16px*var(--u));color:#3D6650}
+label.sw input{width:22px;height:22px;flex:0 0 auto}
+#mbox textarea{width:100%;font-family:inherit}
+/* 公佈欄發布流程：上一步／下一步固定在底部 */
+#mbox>.mf{position:sticky;bottom:-20px;z-index:3;margin:12px -20px -20px;padding:16px 20px 20px;background:linear-gradient(rgba(255,255,255,0),#fff 32%);flex-wrap:nowrap}
+#mbox>.mf .btn{white-space:nowrap}
+#mbox>.mf .btn:not(.ol){flex:1;min-width:0}
