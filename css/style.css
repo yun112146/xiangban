@@ -712,3 +712,6 @@ body.introOn #world .ent.char{opacity:0!important;transition:none}
 #hudStat .hgo{font-style:normal;color:#3FA766;font-size:1.25em;line-height:1;margin-left:-2px}
 
 body.avWait .meP{visibility:hidden}
+
+/* 自己的家：門牌加綠框，不再放小房子圖示 */
+.mineSign .hplate{border-color:#3FA766!important;box-shadow:0 0 0 2px #fff,0 0 0 4px #3FA766,0 2px 6px rgba(0,0,0,.2)!important}
