@@ -50,6 +50,22 @@ service cloud.firestore {
         || (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resp', 'n']));
       allow delete: if isAdmin() || owns(resource.data.rid);
     }
+    match /photos/{id} {
+      allow read: if signed();
+      allow create: if signed() && owns(request.resource.data.rid) && request.resource.data.th.size() < 60000;
+      allow update: if signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) && request.resource.data.likes == resource.data.likes + 1;
+      allow delete: if isAdmin() || owns(resource.data.rid);
+    }
+    match /photoimg/{id} {
+      allow read: if signed();
+      allow create: if signed() && owns(request.resource.data.rid) && request.resource.data.img.size() < 450000;
+      allow delete: if isAdmin() || owns(resource.data.rid);
+    }
+    match /postcards/{id} {
+      allow read: if isAdmin() || owns(resource.data.to);
+      allow create: if signed() && owns(request.resource.data.from) && request.resource.data.img.size() < 300000;
+      allow delete: if isAdmin() || owns(resource.data.to) || owns(resource.data.from);
+    }
     match /thanks/{id} {
       allow read: if signed();
       allow create: if signed() && owns(request.resource.data.from);
