@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function isAdmin() { return request.auth != null && request.auth.token.email == 'admin@xiangban.app'; }
+    function secretPath(rid) { return /databases/$(db)/documents/secrets/$(rid); }
+    function owns(rid) { return signed() && exists(secretPath(rid)) && (request.auth.uid in get(secretPath(rid)).data.owners); }
+    function claimPath() { return /databases/$(db)/documents/claims/$(request.auth.uid); }
+    function claimOk(rid) {
+      return signed() && exists(claimPath())
+        && get(claimPath()).data.rid == rid
+        && get(claimPath()).data.pinHash == resource.data.pinHash;
+    }
+
+    match /residents/{rid} {
+      allow read: if signed();
+      allow create: if owns(rid);
+      allow update, delete: if owns(rid) || isAdmin();
+    }
+    match /secrets/{rid} {
+      allow read: if signed() && (request.auth.uid in resource.data.owners || isAdmin());
+      allow create: if signed() && request.resource.data.owners == [request.auth.uid];
+      allow update: if isAdmin() || owns(rid)
+        || (claimOk(rid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['owners'])
+            && (request.auth.uid in request.resource.data.owners));
+      allow delete: if owns(rid) || isAdmin();
+    }
+    match /claims/{uid} {
+      allow create, update: if signed() && request.auth.uid == uid;
+      allow read: if signed() && request.auth.uid == uid;
+    }
+    match /progress/{rid} {
+      allow read, write: if owns(rid) || isAdmin();
+    }
+    match /msgs/{id} {
+      allow read: if signed();
+      allow create: if signed() && owns(request.resource.data.from);
+      allow delete: if isAdmin() || owns(resource.data.to) || owns(resource.data.from);
+    }
+    match /wishes/{id} {
+      allow create: if signed() && owns(request.resource.data.rid);
+      allow read: if isAdmin() || owns(resource.data.rid);
+      allow delete: if isAdmin();
+    }
+    match /posts/{id} {
+      allow read: if signed();
+      allow create: if signed() && owns(request.resource.data.rid);
+      allow update: if isAdmin() || owns(resource.data.rid)
+        || (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resp', 'n']));
+      allow delete: if isAdmin() || owns(resource.data.rid);
+    }
+    match /cards/{id} {
+      allow read: if signed();
+      allow create: if signed() && owns(request.resource.data.rid);
+      allow update: if isAdmin() || owns(resource.data.rid)
+        || (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies']));
+      allow delete: if isAdmin() || owns(resource.data.rid);
+    }
+  }
+}

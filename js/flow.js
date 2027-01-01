@@ -73,6 +73,7 @@ function scrBuilt(){
  saveProfile(prof).then(function(cloud){
   if(WEB&&cloud!==true){if(cloud==='nick'){NEW.nickOK='';scrName();toast('這個稱呼剛剛被別人用走了，請換一個')}else toast('連不上伺服器，資料還沒存好，請再按一次');return}
   DBX.loaded=true;NOCLOSE=false;closeModal();renderResidents();confetti&&confetti();try{chime('win')}catch(e){}
+  if(WEB&&prof.wish)apiCall('wish_post',{text:prof.wish,name:prof.name}).catch(function(){});
   if(!S.reg)S.reg=prof;
   if(ONB){var c=CAST.filter(function(x){return x[0]===NEW.av})[0]||['pd','',''];onbPicked(c)}
   else{goMyHouse();toast('🏠 你的家蓋好了！之後點右上角選單的「我的家」就能回來')}
