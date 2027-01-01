@@ -555,13 +555,14 @@ function addHouse(r,key){
  var x=pl[0],y=pl[1],sv=Math.max(0,r.style|0),st=sv%10,shp=Math.min(2,Math.floor(sv/10)),mine=isMine(r),parts=[];
  var hv=house(HOUSE_WALLS[st]||HOUSE_WALLS[0],0,0,null,shp);parts.push(mkEnt(hv,x,y,ISO.lw,ISO.lh));
  var blk=[x-72,y-50,144,54];blocks.push(blk);
- parts.push(mkEnt('<div class="hsign">'+esc(r.sign||((r.name||'')+'的家'))+'</div>',x,y+30,160,24,'decor'));
+ var hh0=[84,108,150][shp]||108,pl=mkEnt('<div class="hplate"><i></i><span>'+esc(r.sign||((r.name||'')+'的家'))+'</span></div>',x,y,170,34,'decor');
+ pl.style.zIndex=Math.round(y+1004);pl.querySelector('.in').style.marginTop='-'+(shp===0?50:70)+'px';pl.querySelector('.in').style.marginLeft='36px';parts.push(pl);
  if(mine){var hm=mkEnt('<div class="hmine">🏠</div>',x,y,40,40,'decor');hm.querySelector('.in').style.marginTop='-'+(ISO.lh+6)+'px';parts.push(hm)}
  var rg=rng(Math.round(x*3+y)),cols=['#ee6c7e','#f8c94e','#fff7e6','#8ec5f0','#f59a4a'],extra=null;
  if(r.decor==='flower'){for(var i=0;i<7;i++)parts.push(mkEnt(flowerSVG(cols[i%5]),x-95+i*32+(rg()-.5)*10,y+14+rg()*26,16,22,'decor'))}
  else if(r.decor==='tree'){parts.push(mkEnt(tree(Math.round(x)%4),x+118,y+8,90,112));extra=[x+100,y-18,36,26];blocks.push(extra)}
  else if(r.decor&&r.decor!=='none'&&typeof decorSVG==='function'){parts.push(mkEnt(decorSVG(r.decor),x-100,y+6,80,100,'decor'))}
- if((r.lamps|0)>0){var nl=Math.min(5,r.lamps|0);for(var li=0;li<nl;li++)parts.push(mkEnt('<svg viewBox="0 0 30 56" width="30" height="56" style="overflow:visible"><circle cx="15" cy="17" r="21" fill="#FFE27A" opacity=".55"/><rect x="13.6" y="22" width="2.8" height="30" rx="1.4" fill="#7E8C95"/><ellipse cx="15" cy="53" rx="8" ry="2.4" fill="rgba(20,70,40,.18)"/><rect x="7" y="6" width="16" height="18" rx="6" fill="#FFD84D" stroke="#E0A200" stroke-width="1.3"/><rect x="10" y="9" width="10" height="6" rx="3" fill="#FFF3B0"/></svg>',x-(nl-1)*15+li*30,y+108,30,56,'decor'))}
+ if((r.lamps|0)>0){var nl=Math.min(5,r.lamps|0);for(var li=0;li<nl;li++){var lx=x+(li-(nl-1)/2)*30,ln=mkEnt('<svg viewBox="0 0 26 44" width="26" height="44" style="overflow:visible"><path d="M13 0 V10" stroke="#8A6A4A" stroke-width="1.6"/><ellipse cx="13" cy="26" rx="20" ry="20" fill="#FFE27A" opacity=".42"/><rect x="9" y="8" width="8" height="4" rx="1.5" fill="#C9A06A"/><ellipse cx="13" cy="24" rx="10" ry="12.5" fill="#FFCF4A" stroke="#E09B00" stroke-width="1.2"/><path d="M13 11.5 V36.5 M7 14 Q5 24 7 34 M19 14 Q21 24 19 34" stroke="#E6A300" stroke-width="1" fill="none"/><rect x="10" y="36" width="6" height="3.5" rx="1.5" fill="#C9A06A"/></svg>',lx,y,26,44,'decor');ln.style.zIndex=Math.round(y+1003);ln.querySelector('.in').style.marginTop='-'+(hh0-10)+'px';parts.push(ln)}}
  var chars=[];if(!mine){var rc=mkChar('rc_'+r.id,x+96,y+40,{img:(IMG[r.av]?r.av:'xiaoqi'),pd:r.look&&r.look.pd,url:avUrl(r.av,r.look)},r.name||'',{flip:true,speed:150});chars.push(rc)}
  regLit(parts[0],x,y);
  var hel=parts[0],t2={id:'res:'+r.id,sr:function(){var q=hel.querySelector('.in').getBoundingClientRect();return[q.left,q.top,q.width,q.height]},depth:function(){return y},stand:[x,y+74],act:function(){openVisit(r.id)}};
