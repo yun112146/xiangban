@@ -556,3 +556,18 @@ b,h1,h2,h3,h4,.btn{font-weight:700}
 .mh .ic{border:0!important;background:#EAF6EE!important;border-radius:14px!important;box-shadow:none!important}
 .hp2{border:0!important;box-shadow:none!important}
 .bar i,.prog i{border-radius:4px}
+
+/* ===== 操作流程：主要按鈕固定在畫面底部，不用捲到最下面才找得到 ===== */
+#mbox .mf.big{position:sticky;bottom:-20px;z-index:3;margin:14px -20px -20px;padding:18px 20px 20px;background:linear-gradient(rgba(255,255,255,0),#fff 32%);flex-wrap:nowrap}
+#mbox .mf.big .btn{flex:1;min-width:0;min-height:54px}
+#mbox .mf.big .btn.ol{flex:0 0 38%}
+.opts:not(.t):not(.post){grid-template-columns:repeat(3,1fr);gap:8px}
+.opts:not(.t):not(.post) .op{padding:10px 2px;font-size:calc(15px*var(--u));min-height:84px;border-radius:16px}
+.opts:not(.t):not(.post) .op .oe{font-size:calc(28px*var(--u))}
+@media (max-height:700px){.lkprev img,.pdprev img{height:min(22vh,180px)}.hp2 .hh svg{max-height:120px}}
+@media (min-width:700px){#mbox{max-width:600px}.cast{grid-template-columns:repeat(4,1fr)}}
+#mbox .mf.big .btn{white-space:nowrap}
+#mbox .mf.big .btn.ol{flex:0 0 auto;padding:14px 18px}
+@media (max-height:700px){.hp2 .hh svg{width:auto;max-height:105px}.hp2{padding-bottom:4px}.hp2 .hsg{transform:scale(.85)}}
+@media (max-height:700px){.hp2{height:150px;margin:4px 0 8px}.hp2 .hh{margin-bottom:22px}.hp2 .hh svg{max-height:96px}}
+.hp2{border:0;background:linear-gradient(#EAF8C8 0 30%,#EAF2FA 30% 100%)}
