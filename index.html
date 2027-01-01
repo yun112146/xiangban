@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#FFE600"><title>巷伴互助網站</title><meta name="claude:search" content="A 2D neighborhood game where residents tap characters and buildings to walk around a small street world, chat with neighbors, finish small helping quests and post on a bulletin board. Drawn in a flat industrial road-sign style with hazard stripes, yellow and blue signs and pictogram people. Also known as a community mutual-help game or town sim."><meta name="description" content="巷伴：給想引進互助合作制度的據點使用的協助遊戲"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%98%EF%B8%8F%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter>
+<filter id="clay" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="wob"/>
+ <feDisplacementMap in="SourceGraphic" in2="wob" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+ <feGaussianBlur in="shape" stdDeviation="2.2" result="hgt"/>
+ <feDiffuseLighting in="hgt" surfaceScale="5" diffuseConstant="1.18" lighting-color="#fff" result="diff"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>
+ <feComposite in="shape" in2="diff" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="lit"/>
+ <feSpecularLighting in="hgt" surfaceScale="5" specularConstant=".45" specularExponent="26" lighting-color="#fff" result="spec"><feDistantLight azimuth="235" elevation="58"/></feSpecularLighting>
+ <feComposite in="spec" in2="shape" operator="in" result="specIn"/>
+ <feComposite in="lit" in2="specIn" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0"/>
+</filter>
+<filter id="clayS" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+ <feGaussianBlur in="SourceGraphic" stdDeviation="1.7" result="hgt"/>
+ <feDiffuseLighting in="hgt" surfaceScale="3.2" diffuseConstant="1.12" lighting-color="#fff" result="diff"><feDistantLight azimuth="235" elevation="62"/></feDiffuseLighting>
+ <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="lit"/>
+ <feSpecularLighting in="hgt" surfaceScale="3.2" specularConstant=".32" specularExponent="22" lighting-color="#fff" result="spec"><feDistantLight azimuth="235" elevation="60"/></feSpecularLighting>
+ <feComposite in="spec" in2="SourceGraphic" operator="in" result="specIn"/>
+ <feComposite in="lit" in2="specIn" operator="arithmetic" k1="0" k2="1" k3=".5" k4="0"/>
+</filter>
+<filter id="wool" x="-14%" y="-14%" width="128%" height="128%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" seed="11" result="n"/>
+ <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+ <feGaussianBlur in="shape" stdDeviation="4.5" result="hgt"/>
+ <feDiffuseLighting in="hgt" surfaceScale="8" diffuseConstant="1.3" lighting-color="#fff" result="diff"><feDistantLight azimuth="235" elevation="55"/></feDiffuseLighting>
+ <feComposite in="shape" in2="diff" operator="arithmetic" k1="1.02" k2="0" k3="0" k4="0" result="lit"/>
+ <feTurbulence type="fractalNoise" baseFrequency="1.5" numOctaves="1" seed="4" result="fib"/>
+ <feColorMatrix in="fib" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.4 -1.1" result="fibA"/>
+ <feComposite in="fibA" in2="shape" operator="in" result="fibIn"/>
+ <feComponentTransfer in="fibIn" result="fibSoft"><feFuncA type="linear" slope=".4"/></feComponentTransfer>
+ <feMerge><feMergeNode in="lit"/><feMergeNode in="fibSoft"/></feMerge>
+</filter>
+<pattern id="knit" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0 l3 5 l3 -5" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.1"/></pattern>
+</defs></svg>
+<a class="skip" href="#game" onclick="return false">跳到遊戲</a>
+<div id="intro" role="presentation">
+ <div class="box"><xiangban-logo sound></xiangban-logo><p class="itag" id="introTag">巷仔口相放伴</p><p class="itag" id="introHint">點一下畫面，進入小世界</p></div>
+ <div class="ctl"><button class="chip-btn" id="introSound" type="button">🔊 有聲重播</button><button class="chip-btn" id="introSkip" type="button">略過 ›</button></div>
+</div>
+<div id="game">
+ <div id="vp"><div id="world"></div></div>
+ <div id="hud"><div class="pill2" id="hudStat" aria-live="polite"></div></div>
+ <button id="pbtn" type="button" aria-label="打開口袋手機">📱<span>口袋</span><i id="pbadge"></i></button>
+ <button id="fsbtn" type="button" aria-label="字的大小">Aa<span>字體</span></button>
+ <div id="hint">👆 點居民或建築，就會自動走過去</div>
+ <div id="quick" aria-label="快速前往">
+  <button type="button" data-go="mayor"><b>🧓</b>里長伯</button>
+  <button type="button" data-go="board"><b>📌</b>公佈欄</button>
+  <button type="button" data-go="mailbox"><b>✉️</b>郵筒</button>
+  <button type="button" data-go="pavilion"><b>🪪</b>名片</button>
+  <button type="button" data-go="banyan"><b>🌳</b>撇步</button>
+ </div>
+ <div id="dch"></div>
+ <div id="dlg" hidden role="dialog" aria-live="polite"><div class="who" id="dwho"></div><div class="txt" id="dtxt"></div><div class="nx" id="dnx">▼</div></div>
+</div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div id="mbox" tabindex="-1"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="fx"></div>
+<script src="js/logo.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/game.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/paperdoll.js"></script>
+<script src="js/flow.js"></script>
+</body></html>
