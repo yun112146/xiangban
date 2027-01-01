@@ -597,3 +597,10 @@ label.sw input{width:22px;height:22px;flex:0 0 auto}
 #mbox>.mf{position:sticky;bottom:-20px;z-index:3;margin:12px -20px -20px;padding:16px 20px 20px;background:linear-gradient(rgba(255,255,255,0),#fff 32%);flex-wrap:nowrap}
 #mbox>.mf .btn{white-space:nowrap}
 #mbox>.mf .btn:not(.ol){flex:1;min-width:0}
+.tipc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;border:0;background:#F7FAF8;border-radius:20px;padding:14px 16px;margin-bottom:10px;font-family:inherit;cursor:pointer}
+.tipc b{font-size:calc(18px*var(--u));font-weight:700;color:#23503A}
+.tipc .tp{color:#5E7C6C;font-size:calc(15px*var(--u));line-height:1.5}
+.tipc small{color:#8BA597}
+.tipc:active{background:#E8F3EC}
+.tph{margin:8px 0 2px;font-size:calc(22px*var(--u));color:#23503A}
+.tpt{background:#F7FAF8;border-radius:18px;padding:16px;line-height:1.8;font-size:calc(18px*var(--u));color:#33503F;margin:10px 0}

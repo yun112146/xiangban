@@ -50,6 +50,13 @@ service cloud.firestore {
         || (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resp', 'n']));
       allow delete: if isAdmin() || owns(resource.data.rid);
     }
+    match /tips/{id} {
+      allow read: if signed();
+      allow create: if signed() && owns(request.resource.data.rid);
+      allow update: if isAdmin() || owns(resource.data.rid)
+        || (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'cm']));
+      allow delete: if isAdmin() || owns(resource.data.rid);
+    }
     match /cards/{id} {
       allow read: if signed();
       allow create: if signed() && owns(request.resource.data.rid);

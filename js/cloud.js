@@ -151,6 +151,15 @@ var FBOPS={
   var ref=FB.db.collection('cards').doc(b.id);
   return ref.get().then(function(d){if(!d.exists||d.data().rid!==rid)throw fbErr(403,{});return ref.delete()});
  }).then(function(){return{ok:true}})},
+ tip_list:function(){return Promise.all([fbMyRid().catch(function(){return null}),fbAll('tips',300)]).then(function(r){
+  var me=r[0];return{items:r[1].sort(function(a,c){return c.ts-a.ts}).map(function(t){var L=t.likes||[];t.mine=t.rid===me;t.liked=L.indexOf(me)>=0;t.nl=L.length;delete t.likes;t.cm=t.cm||[];return t})}})},
+ tip_post:function(b){return fbMyRid().then(function(rid){return fbProfile(rid).then(function(pr){
+  return FB.db.collection('tips').add({rid:rid,name:pr.name,cat:b.cat,title:String(b.title).slice(0,24),text:String(b.text).slice(0,300),likes:[],cm:[],ts:fbNow()})})}).then(function(){return{ok:true}})},
+ tip_like:function(b){return fbMyRid().then(function(rid){var ref=FB.db.collection('tips').doc(b.id);
+  return FB.db.runTransaction(function(t){return t.get(ref).then(function(d){var L=(d.data().likes||[]).slice(),i=L.indexOf(rid);if(i>=0)L.splice(i,1);else L.push(rid);t.update(ref,{likes:L})})})}).then(function(){return{ok:true}})},
+ tip_comment:function(b){return fbMyRid().then(function(rid){return fbProfile(rid).then(function(pr){var ref=FB.db.collection('tips').doc(b.id);
+  return FB.db.runTransaction(function(t){return t.get(ref).then(function(d){var cm=(d.data().cm||[]).slice();cm.push({id:fbId('m'),rid:rid,name:pr.name,text:String(b.text).slice(0,60),ts:fbNow()});t.update(ref,{cm:cm})})})})}).then(function(){return{ok:true}})},
+ tip_del:function(b){return fbMyRid().then(function(rid){var ref=FB.db.collection('tips').doc(b.id);return ref.get().then(function(d){if(!d.exists||d.data().rid!==rid)throw fbErr(403,{});return ref.delete()})}).then(function(){return{ok:true}})},
  /* ---- 牽線人（管理者）：用 Firebase 的電子郵件登入 ---- */
  adm_login:function(b){
   return FB.auth.signInWithEmailAndPassword(ADMIN_EMAIL,String(b.password||'')).then(function(){FB.isAdmin=true;FB.rid=null;return{token:'adm:'+FB.uid,hours:8}})
