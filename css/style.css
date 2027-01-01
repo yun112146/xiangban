@@ -646,3 +646,8 @@ label.sw input{width:22px;height:22px;flex:0 0 auto}
 .mh1{position:absolute;width:7px;height:7px;border-radius:50%;background:#E9826B;transform:translate(-50%,-50%);pointer-events:none}
 .mh1.me{width:11px;height:11px;background:#3FA766;box-shadow:0 0 0 3px #fff}.mh1 em{position:absolute;top:13px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:700;color:#16452B;background:#fff;padding:0 5px;border-radius:99px;white-space:nowrap}
 .you{position:absolute;transform:translate(-50%,-140%);text-decoration:none;background:#E9826B;color:#fff;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;pointer-events:none}
+/* 簽到 */
+.ciq{background:linear-gradient(135deg,#F3FAF5,#E8F5EC);border-radius:16px;padding:14px 16px;margin:6px 0 10px;font-size:calc(18px*var(--u));font-weight:600;color:#23503A;line-height:1.5;text-align:center}
+.cip{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;box-shadow:0 0 0 1.5px #DDEEE2 inset;padding:10px 14px;margin-bottom:8px}
+.cip b{color:#23503A;font-size:calc(18px*var(--u))}.cip span{font-size:calc(15px*var(--u));color:#3c5a49}.cip .sm{font-size:calc(14px*var(--u));color:#6b8a78}
+.plant svg{display:block}

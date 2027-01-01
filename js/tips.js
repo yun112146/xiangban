@@ -98,7 +98,8 @@ function tipPublish(){
    '<button type="button" onclick="closeModal();(typeof openMail===\'function\')&&openMail()"><b>✉️</b>寫信<small>寫給鄰居</small></button>'+
    '<button type="button" onclick="menuHome()"><b>🏠</b>我的家<small>回家看看</small></button>'+
    '<button type="button" onclick="menuNeighbors()"><b>👥</b>鄰居們<small>去串門子</small></button>'+
-   '<button type="button" onclick="menuMap()"><b>🗺️</b>巷子地圖<small>已亮 '+n+' 盞燈</small></button></div>'+
+   '<button type="button" onclick="menuMap()"><b>🗺️</b>巷子地圖<small>已亮 '+n+' 盞燈</small></button>'+
+   '<button type="button" onclick="ciOpen()" style="grid-column:1/-1"><b>🌱</b>每日簽到<small>家門口的植物會長大</small></button></div>'+
    '<button type="button" class="btn ol" style="width:100%;margin-top:10px" onclick="menuMore()">⋯ 更多（字的大小、說明）</button>');
  };
 })();
