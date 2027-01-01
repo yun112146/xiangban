@@ -544,7 +544,7 @@ function renderResidents(){
  if(!PLOTS.length)return;
  var list=allResidents(),seen={};
  list.forEach(function(r){
-  seen[r.id]=1;var key=JSON.stringify([r.style,r.sign,r.decor,r.slot,r.name,!!r.local]),h=DBX.houses[r.id];
+  seen[r.id]=1;var key=JSON.stringify([r.style,r.sign,r.decor,r.slot,r.name,!!r.local,r.lamps|0]),h=DBX.houses[r.id];
   if(h&&h.key===key)return;if(h)removeHouse(r.id);addHouse(r,key);
  });
  Object.keys(DBX.houses).forEach(function(id){if(!seen[id])removeHouse(id)});
@@ -561,6 +561,7 @@ function addHouse(r,key){
  if(r.decor==='flower'){for(var i=0;i<7;i++)parts.push(mkEnt(flowerSVG(cols[i%5]),x-95+i*32+(rg()-.5)*10,y+14+rg()*26,16,22,'decor'))}
  else if(r.decor==='tree'){parts.push(mkEnt(tree(Math.round(x)%4),x+118,y+8,90,112));extra=[x+100,y-18,36,26];blocks.push(extra)}
  else if(r.decor&&r.decor!=='none'&&typeof decorSVG==='function'){parts.push(mkEnt(decorSVG(r.decor),x-100,y+6,80,100,'decor'))}
+ if((r.lamps|0)>0){for(var li=0;li<Math.min(5,r.lamps|0);li++)parts.push(mkEnt('<svg viewBox="0 0 24 44" width="24" height="44" style="overflow:visible"><circle cx="12" cy="14" r="13" fill="#FFE9A3" opacity=".55"/><rect x="11" y="18" width="2.4" height="24" fill="#8A97A0"/><rect x="6" y="6" width="12" height="14" rx="5" fill="#FFD45A" stroke="#E5A800" stroke-width="1"/></svg>',x-62+li*30,y+44,24,44,'decor'))}
  var chars=[];if(!mine){var rc=mkChar('rc_'+r.id,x+96,y+40,{img:(IMG[r.av]?r.av:'xiaoqi'),pd:r.look&&r.look.pd,url:avUrl(r.av,r.look)},r.name||'',{flip:true,speed:150});chars.push(rc)}
  regLit(parts[0],x,y);
  var hel=parts[0],t2={id:'res:'+r.id,sr:function(){var q=hel.querySelector('.in').getBoundingClientRect();return[q.left,q.top,q.width,q.height]},depth:function(){return y},stand:[x,y+74],act:function(){openVisit(r.id)}};
@@ -691,6 +692,7 @@ function openVisit(id){
  var h='<div class="mh"><span class="ic">🏠</span><div><h3>'+esc(r.sign||((r.name||'')+'的家'))+'</h3><small>'+(mine?'這是你的家':'你來拜訪 '+esc(r.name||''))+(r.demo?'（示範居民）':'')+'</small></div></div>';
  h+='<div class="vhead"><img src="'+avUrl(r.av,r.look)+'" alt=""><div class="vsay"><b>'+esc(r.name||'')+'</b>'+(r.job?'　<small>'+esc(r.job)+'</small>':'')+'<br>💬 '+esc(r.greet||'歡迎來坐坐。')+'</div></div>';
  h+='<label>可以給的事</label>'+chipsRO(r.skills)+(r.about?'<p class="mp">✍️ '+esc(r.about)+'</p>':'')+'<label>想學、想請人幫忙的事</label>'+chipsRO(r.wants)+'<label>方便的時段</label><p class="mp">🕒 '+esc(r.time||'都可以')+'</p>';
+ if(typeof thxHTML==='function')h+=thxHTML(r.id);
  h+='<label>留言板</label><p class="mp" style="margin:0 0 4px">💬 留言板大家都看得到，不是私訊。</p><div class="vm" id="vmList">載入中…</div>';
  if(mine)h+='<div class="mf"><button type="button" class="btn ol" onclick="REG=null;openRegister(1)">✏️ 修改我的家</button></div>';
  else h+='<label for="vmMsg">留一句話給 '+esc(r.name||'')+'</label><input id="vmMsg" maxlength="60" placeholder="例如：路過看看，下次來學縫補！"><div class="mf"><button type="button" class="btn" onclick="visitSend(\''+esc(r.id)+'\')">留言</button></div>';

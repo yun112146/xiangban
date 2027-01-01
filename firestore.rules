@@ -50,6 +50,11 @@ service cloud.firestore {
         || (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resp', 'n']));
       allow delete: if isAdmin() || owns(resource.data.rid);
     }
+    match /thanks/{id} {
+      allow read: if signed();
+      allow create: if signed() && owns(request.resource.data.from);
+      allow delete: if isAdmin() || owns(resource.data.from);
+    }
     match /stats/{id} {
       allow read: if signed();
       allow create: if signed() && id == 'lamps' && request.resource.data.n == 1;

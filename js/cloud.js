@@ -156,6 +156,9 @@ var FBOPS={
   return ref.get().then(function(d){if(!d.exists||d.data().rid!==rid)throw fbErr(403,{});return ref.delete()});
  }).then(function(){return{ok:true}})},
  lamp_count:function(){return FB.db.collection('stats').doc('lamps').get().then(function(d){return{n:d.exists?(d.data().n|0):0}})},
+ thanks_send:function(b){return fbMyRid().then(function(rid){return Promise.all([fbProfile(rid),fbProfile(b.to)]).then(function(pr){
+  return FB.db.collection('thanks').add({from:rid,fromName:pr[0].name,to:b.to,toName:pr[1].name,post:b.post||'',text:String(b.text).slice(0,30),ts:fbNow()})})}).then(function(){return{ok:true}})},
+ thanks_list:function(){return fbAll('thanks',500).then(function(items){return{items:items}})},
  tip_list:function(){return Promise.all([fbMyRid().catch(function(){return null}),fbAll('tips',300)]).then(function(r){
   var me=r[0];return{items:r[1].sort(function(a,c){return c.ts-a.ts}).map(function(t){var L=t.likes||[];t.mine=t.rid===me;t.liked=L.indexOf(me)>=0;t.nl=L.length;delete t.likes;t.cm=t.cm||[];return t})}})},
  tip_post:function(b){return fbMyRid().then(function(rid){return fbProfile(rid).then(function(pr){
