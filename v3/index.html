@@ -12,22 +12,25 @@ body.night .lamp .glow{opacity:1}
 body.night #dark{opacity:.55}
 .lbl{position:absolute;transform:translate(-50%,-50%);background:#f6ecd6;border:2px solid #b89a6a;border-radius:10px;padding:3px 14px;font-weight:700;color:#4a3a22;font-size:22px;box-shadow:0 2px 4px rgba(0,0,0,.15);white-space:nowrap}
 #me{width:90px}
+#grain{position:absolute;left:0;top:0;width:2000px;height:1125px;background:url(b/grain.png);opacity:.16;mix-blend-mode:multiply;pointer-events:none;z-index:99998}
 #ui{position:fixed;left:10px;top:10px;display:flex;gap:8px;z-index:9}
 #ui button{font:700 16px 'Noto Sans TC',sans-serif;padding:10px 14px;border:2px solid #3FA766;background:#fff;border-radius:12px;color:#16452B}
 #tip{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(255,255,255,.9);padding:8px 14px;border-radius:12px;font-size:15px;color:#16452B;z-index:9;white-space:nowrap}
 </style></head><body>
-<div id="vp"><div id="w"><img id="ground" src="a/ground.jpg" alt=""></div></div>
+<div id="vp"><div id="w"><img src="b/ground.jpg" id="ground" alt=""></div></div>
 <div id="ui"><button id="bn">🌙 切換夜晚</button></div><div id="tip">點一下地面，角色就走過去（也可用方向鍵、手指滑動）</div>
 <script>
-var W=document.getElementById('w'),vp=document.getElementById('vp'),IM='a/';
+var W=document.getElementById('w'),vp=document.getElementById('vp'),IM=(/before/.test(location.search)?'a/':'b/');
+document.getElementById('ground').src=IM+'ground.jpg';
 var H=[
  ['h5',1350,450,300,'明的家'],['h0',170,830,270,'陳伯伯的家'],['h4',500,790,230,'君雅的家'],['h3',820,965,330,'阿美的家'],['h2',1790,760,290,'林阿嬤的家'],['h1',800,300,180,'小芹的家']];
-var PR=[['p1',290,400,190],['p1',900,470,110],['p1',1290,500,110],['p0',650,800,46],['p0',690,795,46],['p4',1100,990,75],['p5',1640,520,80],['p6',1600,430,90],['p2',350,560,70],['p3',1880,520,100],['p4',1420,960,75],['p2',1320,470,60]];
+var PR=[['p1',290,400,190],['p1',1290,500,110],['p0',650,800,46],['p4',1100,990,75],['p5',1640,520,80],['p2',350,560,70]];
 var LA=[[700,640],[960,690],[1250,690],[1500,640],[455,520],[1050,470]];
 function add(src,x,y,w,cls,z){var i=document.createElement('img');i.src=IM+src+'.png';i.className='s '+(cls||'');i.style.left=x+'px';i.style.top=y+'px';i.style.width=w+'px';i.style.zIndex=Math.round(y);W.appendChild(i);return i}
 H.forEach(function(h){add(h[0],h[1],h[2],h[3]);if(h[4]){var l=document.createElement('div');l.className='lbl';l.textContent=h[4];l.style.left=h[1]+'px';l.style.top=(h[2]-h[3]*.42)+'px';l.style.zIndex=Math.round(h[2])+1;W.appendChild(l)}});
 PR.forEach(function(p){add(p[0],p[1],p[2],p[3])});
 LA.forEach(function(p){var d=document.createElement('div');d.className='s lamp';d.style.cssText='left:'+p[0]+'px;top:'+p[1]+'px;width:70px;z-index:'+p[1];d.innerHTML='<img src="'+IM+'l0.png" style="width:100%;display:block"><div class="glow"></div>';W.appendChild(d)});
+var gn=document.createElement('div');gn.id='grain';if(!/before/.test(location.search))W.appendChild(gn);
 var dk=document.createElement('div');dk.id='dark';dk.style.zIndex=99999;W.appendChild(dk);
 var me=document.createElement('img');me.id='me';me.src=IM+'girl.webp';me.className='s';W.appendChild(me);
 var P={x:1110,y:880,tx:1110,ty:880};
