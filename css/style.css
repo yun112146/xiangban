@@ -604,3 +604,14 @@ label.sw input{width:22px;height:22px;flex:0 0 auto}
 .tipc:active{background:#E8F3EC}
 .tph{margin:8px 0 2px;font-size:calc(22px*var(--u));color:#23503A}
 .tpt{background:#F7FAF8;border-radius:18px;padding:16px;line-height:1.8;font-size:calc(18px*var(--u));color:#33503F;margin:10px 0}
+
+/* ===== 長輩友善：字不要太小、按鈕要夠大 ===== */
+#mbox small,.mcat button small{font-size:calc(14px*var(--u))}
+#mbox .mp{font-size:calc(16px*var(--u));line-height:1.6}
+#mbox label{font-size:calc(16px*var(--u));font-weight:500}
+.mcat button{font-size:calc(20px*var(--u));min-height:calc(118px*var(--u))}
+.mcat.one button{flex-direction:row;justify-content:flex-start;gap:14px;min-height:0;padding:14px 18px;text-align:left}
+.mcat.one button b{margin:0}
+.tabs button,.pdt,.chips button{font-size:calc(17px*var(--u))}
+.pdi b,.tipc small,.card p{font-size:calc(15px*var(--u))}
+.btn{min-height:50px}

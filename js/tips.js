@@ -92,14 +92,28 @@ function tipPublish(){
  openMenu=function(){
   if(DL)return;
   var n=litCount();
-  modal('<h2 class="mh">☰ 選單</h2><p class="mp">想做什麼，點一下就好</p><div class="mcat">'+
-   '<button type="button" onclick="closeModal();(WEB?openBoard():scrBoard())"><b>📌</b>公佈欄<small>我需要幫忙／我可以幫忙</small></button>'+
+  modal('<h2 class="mh">選單</h2><p class="mp">想做什麼，點一下就好</p><div class="mcat">'+
+   '<button type="button" onclick="closeModal();(WEB?openBoard():scrBoard())"><b>📌</b>公佈欄<small>請人幫忙、幫別人</small></button>'+
    '<button type="button" onclick="openTips()"><b>🤫</b>秘招分享<small>大家的小撇步</small></button>'+
-   '<button type="button" onclick="closeModal();(typeof openMail===\'function\')&&openMail()"><b>✉️</b>郵筒<small>寫信給鄰居</small></button>'+
-   '<button type="button" onclick="menuHome()"><b>🏠</b>我的家</button>'+
-   '<button type="button" onclick="menuNeighbors()"><b>👥</b>鄰居們</button>'+
-   '<button type="button" onclick="menuMap()"><b>🗺️</b>地圖與地點</button>'+
-   '<button type="button" onclick="menuLamps()"><b>💡</b>巷子的燈<small>'+n+' 盞亮著</small></button>'+
-   '<button type="button" onclick="menuMore()"><b>⚙️</b>設定與說明</button></div>');
+   '<button type="button" onclick="closeModal();(typeof openMail===\'function\')&&openMail()"><b>✉️</b>寫信<small>寫給鄰居</small></button>'+
+   '<button type="button" onclick="menuHome()"><b>🏠</b>我的家<small>回家看看</small></button>'+
+   '<button type="button" onclick="menuNeighbors()"><b>👥</b>鄰居們<small>去串門子</small></button>'+
+   '<button type="button" onclick="menuMore()"><b>⋯</b>更多<small>字大小、地圖、說明</small></button></div>');
  };
+})();
+/* 「更多」：把不常用的收在這裡 */
+menuMore=function(){
+ var n=litCount();
+ modal('<h2 class="mh">更多</h2><div class="mcat one">'+
+  '<button type="button" onclick="closeModal();openFS()"><b>Aa</b>字的大小<small>太小就調大</small></button>'+
+  '<button type="button" onclick="menuMap()"><b>🗺️</b>地圖與地點</button>'+
+  '<button type="button" onclick="menuLamps()"><b>💡</b>巷子的燈<small>'+n+' 盞亮著</small></button>'+
+  '<button type="button" onclick="closeModal();mayorIntro()"><b>🧓</b>再聽一次里長說明</button></div>'+menuBack());
+};
+/* 第一次使用預設「大字」，長輩不用自己找；之後尊重自己的選擇 */
+(function(){
+ var _fs=setFS;
+ setFS=function(n){try{localStorage.setItem('xb_fs_set','1')}catch(e){}_fs(n)};
+ function init(){try{if(localStorage.getItem('xb_fs_set')!=='1'&&!S.fs){_fs(1)}}catch(e){}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
