@@ -615,3 +615,11 @@ label.sw input{width:22px;height:22px;flex:0 0 auto}
 .tabs button,.pdt,.chips button{font-size:calc(17px*var(--u))}
 .pdi b,.tipc small,.card p{font-size:calc(15px*var(--u))}
 .btn{min-height:50px}
+/* 自己搭配：仍在最上面，但縮成一條，讓下面的現成角色一進來就看得到 */
+.cc.wide{padding:8px 14px;gap:12px;justify-content:flex-start;border-radius:18px;background:linear-gradient(135deg,#E3F2E8,#F1F8F3);box-shadow:0 0 0 1.5px #BFE0CB inset}
+.cc.wide img{height:calc(62px*var(--u))}
+.pdw b{font-size:calc(20px*var(--u));color:#23503A}
+.pdw small{font-size:calc(14px*var(--u))}
+.cc.wide::after{content:"›";margin-left:auto;font-size:28px;color:#3FA766;padding-right:4px}
+.cast+.mf{justify-content:center;position:sticky;bottom:-20px;margin:8px -20px -20px;padding:12px 20px 18px;background:linear-gradient(rgba(255,255,255,0),#fff 35%)}
+.cast+.mf .btn{white-space:normal;min-width:0;max-width:100%;font-size:calc(16px*var(--u))}
