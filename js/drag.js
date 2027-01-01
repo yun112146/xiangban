@@ -53,3 +53,28 @@
  }
  var n=0,t=setInterval(function(){n++;if(init()||n>60)clearInterval(t)},300);
 })();
+
+/* ============ 電腦鍵盤：方向鍵或 WASD 移動角色 ============ */
+(function(){
+ var K={},iv=0,map={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r',W:'u',S:'d',A:'l',D:'r'};
+ function typing(e){var t=e.target;return t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)}
+ function step(){
+  var P=window.G&&G.player;if(!P)return;
+  if(G.busy||(typeof modalOpen!=='undefined'&&modalOpen)){return}
+  var sx=(K.r?1:0)-(K.l?1:0),sy=(K.d?1:0)-(K.u?1:0);if(!sx&&!sy)return;
+  var m=Math.hypot(sx,sy),wx=sx/m/cam.s,wy=sy/m/(cam.s*ISO.K),wm=Math.hypot(wx,wy);wx/=wm;wy/=wm;
+  var tx=Math.max(-860,Math.min(W-OFX-40,P.x+wx*110)),ty=Math.max(-610,Math.min(H-OFY-40,P.y+wy*110));
+  walkChar(P,tx,ty,null);
+  if(typeof S!=='undefined'&&!S.hintShown){S.hintShown=true;var h=document.getElementById('hint');if(h)h.classList.add('off')}
+ }
+ document.addEventListener('keydown',function(e){
+  var k=map[e.key];if(!k||typing(e)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(window.G&&!G.busy&&!(typeof modalOpen!=='undefined'&&modalOpen))e.preventDefault();
+  if(!K[k]){K[k]=1;if(!iv){iv=setInterval(step,120);step()}}
+ });
+ document.addEventListener('keyup',function(e){
+  var k=map[e.key];if(!k)return;K[k]=0;
+  if(!K.u&&!K.d&&!K.l&&!K.r){clearInterval(iv);iv=0;if(window.G&&G.player){G.player.path=[];G.player.onArrive=null}}
+ });
+ window.addEventListener('blur',function(){K={};clearInterval(iv);iv=0});
+})();
