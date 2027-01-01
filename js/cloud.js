@@ -103,6 +103,10 @@ var FBOPS={
   .then(function(){return{ok:true}})},
  pc_list:function(){return fbMyRid().then(function(rid){return FB.db.collection('postcards').where('to','==',rid).limit(60).get().then(function(q){
   return{items:q.docs.map(function(d){var o=d.data();o.id=d.id;delete o.from;return o}).sort(function(a,c){return c.ts-a.ts})}})})},
+ pc_reply:function(b){return fbMyRid().then(function(rid){var ref=FB.db.collection('postcards').doc(b.id);return ref.get().then(function(d){
+  if(!d.exists)throw fbErr(409,{error:'gone'});var o=d.data();if(o.to!==rid)throw fbErr(403,{error:'no'});
+  return FB.db.collection('postcards').add({to:o.from,from:rid,img:o.img,text:String(b.text||'').slice(0,40),place:o.place||'',re:true,ts:fbNow()});
+ })}).then(function(){return{ok:true}})},
  pc_del:function(b){return FB.db.collection('postcards').doc(b.id).delete().then(function(){return{ok:true}})},
  residents:function(){return fbAll('residents',400).then(function(items){return{items:items}})},
  delme:function(){return fbMyRid().then(function(rid){

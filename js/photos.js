@@ -106,7 +106,7 @@ function phPcLoad(){
  apiCall('pc_list',{}).then(function(j){PH.pc=j.items||[];PH.pcLoaded=true;pcRecvRender();pcSeen()}).catch(function(e){if(!webAuthFail(e))phBody('<p class="mp">現在讀不到。</p>')})
 }
 function pcRecvRender(){
- var h=PH.pc.length?PH.pc.map(function(c,i){return'<div class="pcard" style="--r:'+((i%2?1:-1)*1.2)+'deg"><img src="'+c.img+'" alt=""><div class="pcb"><div class="pct">'+esc(c.text)+'</div><div class="pcs"><span class="stamp">📮</span><small>來自一位鄰居'+(c.place?'・'+esc(c.place):'')+'</small></div></div><button type="button" class="pcx" onclick="pcDel('+i+')" aria-label="刪除">✕</button></div>'}).join(''):'<p class="mp">還沒收到明信片。分享照片、也去看看別人的照片，有人也會寄給你。</p>';
+ var h=PH.pc.length?PH.pc.map(function(c,i){return'<div class="pcard" style="--r:'+((i%2?1:-1)*1.2)+'deg"><img src="'+c.img+'" alt=""><div class="pcb"><div class="pct">'+esc(c.text)+'</div><div class="pcs"><span class="stamp">📮</span><small>'+(c.re?'一位鄰居的回信':'來自一位鄰居')+''+(c.place?'・'+esc(c.place):'')+'</small></div></div><button type="button" class="pcx" onclick="pcDel('+i+')" aria-label="刪除">✕</button><button type="button" class="btn ol pcre" onclick="pcReply('+i+')">💌 回一句話</button></div>'}).join(''):'<p class="mp">還沒收到明信片。分享照片、也去看看別人的照片，有人也會寄給你。</p>';
  phBody(h+'<div class="mf"><button type="button" class="btn ol" onclick="openMenu()">← 回選單</button></div>');
 }
 function pcDel(i){var c=PH.pc[i];if(!c||!confirm('不要這張明信片了嗎？'))return;apiCall('pc_del',{id:c.id}).then(function(){PH.pc.splice(i,1);pcRecvRender()}).catch(function(){toast('刪除失敗')})}
@@ -120,3 +120,17 @@ function pcPull(){
  }).catch(function(){});
 }
 (function(){var t=setInterval(function(){if(phCloud()){clearInterval(t);pcPull();setInterval(function(){if(!document.hidden)pcPull()},60000)}},3000)})();
+
+function pcReply(i){
+ var c=PH.pc[i];if(!c)return;PH.rp={i:i,text:'謝謝你，收到很開心。'};
+ modal('<div class="mh"><span class="ic">💌</span><div><h3>回一句話</h3><small>對方也不會知道你是誰</small></div></div>'+
+  '<div class="pcard mini"><img src="'+c.img+'" alt=""><div class="pct">'+esc(c.text)+'</div></div>'+
+  '<label>想說什麼？</label><div class="chips">'+['謝謝你，收到很開心。','我也喜歡那個地方。','下次一起去走走吧。','你也要保重身體喔。'].map(function(t){return'<button type="button" onclick="PH.rp.text=this.textContent;document.getElementById(\'rpIn\').value=PH.rp.text">'+t+'</button>'}).join('')+'</div>'+
+  '<input id="rpIn" class="bigin" maxlength="30" value="'+esc(PH.rp.text)+'" oninput="PH.rp.text=this.value">'+
+  '<div class="mf big"><button type="button" class="btn ol" onclick="openPhotos(\'pc\')">取消</button><button type="button" class="btn" onclick="pcReplySend()">💌 寄出</button></div>');
+}
+function pcReplySend(){
+ var r=PH.rp,c=PH.pc[r.i],t=(r.text||'').trim();if(!t){toast('寫一句話再寄');return}
+ var sc=typeof scopeCheck==='function'&&scopeCheck(t);if(sc){toast('這裡不談醫療、金錢、法律');return}
+ apiCall('pc_reply',{id:c.id,text:t}).then(function(){toast('💌 回信寄出了');openPhotos('pc')}).catch(function(e){if(!webAuthFail(e))toast('沒寄成功，請再試一次')});
+}
