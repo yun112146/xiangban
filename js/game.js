@@ -555,7 +555,7 @@ function addHouse(r,key){
  var x=pl[0],y=pl[1],sv=Math.max(0,r.style|0),st=sv%10,shp=Math.min(2,Math.floor(sv/10)),mine=isMine(r),parts=[];
  var hv=house(HOUSE_WALLS[st]||HOUSE_WALLS[0],0,0,null,shp);parts.push(mkEnt(hv,x,y,ISO.lw,ISO.lh));
  var blk=[x-72,y-50,144,54];blocks.push(blk);
- var hh0=[84,108,150][shp]||108,pl=mkEnt('<div class="hplate"><i></i><span>'+esc(r.sign||((r.name||'')+'的家'))+'</span></div>',x,y,170,34,'decor');
+ var hh0=[84,108,150][shp]||108,pl=mkEnt('<div class="hplate" style="font-size:'+(function(t){var n=t.length;return n<=6?15:n<=9?14:n<=12?13:12})(r.sign||((r.name||'')+'的家'))+'px"><i></i><span>'+esc(r.sign||((r.name||'')+'的家'))+'</span></div>',x,y,300,34,'decor');pl.querySelector('.in').style.textAlign='center';
  pl.style.zIndex=Math.round(y+1004);pl.querySelector('.in').style.marginTop='-'+(shp===0?50:70)+'px';pl.querySelector('.in').style.marginLeft='36px';parts.push(pl);
  if(mine){var hm=mkEnt('<div class="hmine">🏠</div>',x,y,40,40,'decor');hm.querySelector('.in').style.marginTop='-'+(ISO.lh+6)+'px';parts.push(hm)}
  var rg=rng(Math.round(x*3+y)),cols=['#ee6c7e','#f8c94e','#fff7e6','#8ec5f0','#f59a4a'],extra=null;
