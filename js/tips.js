@@ -106,7 +106,7 @@ menuMore=function(){
  var n=litCount();
  modal('<h2 class="mh">更多</h2><div class="mcat one">'+
   '<button type="button" onclick="closeModal();openFS()"><b>Aa</b>字的大小<small>太小就調大</small></button>'+
-  '<button type="button" onclick="menuMap()"><b>🗺️</b>地圖與地點</button>'+
+  '<button type="button" onclick="menuMap()"><b>🗺️</b>巷子地圖</button>'+
   '<button type="button" onclick="menuLamps()"><b>💡</b>巷子的燈<small>'+n+' 盞亮著</small></button>'+
   '<button type="button" onclick="closeModal();mayorIntro()"><b>🧓</b>再聽一次里長說明</button></div>'+menuBack());
 };

@@ -633,3 +633,16 @@ label.sw input{width:22px;height:22px;flex:0 0 auto}
 #skyTint{position:absolute;inset:0;pointer-events:none;z-index:3;transition:background 2s}
 #rainCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none}
 #skyChip{position:absolute;left:12px;top:62px;background:rgba(255,255,255,.92);color:#23503A;font-weight:600;font-size:calc(14px*var(--u,1));padding:4px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(22,69,43,.14);pointer-events:none}
+/* 迷霧地圖 */
+.fogmap{position:relative;width:100%;aspect-ratio:4/5;max-height:56vh;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1.5px #BFE0CB inset;background:#DDF0DF}
+.fogmap svg{position:absolute;inset:0;width:100%;height:100%}
+.mpin{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;font-family:inherit;cursor:pointer;min-width:44px;min-height:44px;justify-content:center}
+.mpin i{font-style:normal;font-size:calc(26px*var(--u));line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.mpin span{font-size:calc(12px*var(--u));font-weight:700;color:#16452B;background:rgba(255,255,255,.92);padding:1px 7px;border-radius:99px;white-space:nowrap;margin-top:1px;text-align:center;line-height:1.25}
+.mpin span small{display:block;font-size:.85em;font-weight:500;color:#7a6a3a}
+.mpin.lock{cursor:default}.mpin.lock i{opacity:.55;font-size:calc(20px*var(--u))}.mpin.lock span{background:rgba(255,255,255,.7);color:#6b7a72}
+.mpin.nx span{background:#FFF3C2;color:#7a5a00}.mpin.nx i{opacity:.9;animation:nxp 1.6s ease-in-out infinite}
+@keyframes nxp{50%{transform:scale(1.18)}}
+.mh1{position:absolute;width:7px;height:7px;border-radius:50%;background:#E9826B;transform:translate(-50%,-50%);pointer-events:none}
+.mh1.me{width:11px;height:11px;background:#3FA766;box-shadow:0 0 0 3px #fff}.mh1 em{position:absolute;top:13px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:700;color:#16452B;background:#fff;padding:0 5px;border-radius:99px;white-space:nowrap}
+.you{position:absolute;transform:translate(-50%,-140%);text-decoration:none;background:#E9826B;color:#fff;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;pointer-events:none}
