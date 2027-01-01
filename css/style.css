@@ -703,3 +703,10 @@ body.introOn #world .ent.char{opacity:0!important;transition:none}
 #vp{touch-action:none}
 .joyRing{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(63,167,102,.14);box-shadow:0 0 0 3px rgba(63,167,102,.35) inset;pointer-events:none;z-index:4500}
 .joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(63,167,102,.85);box-shadow:0 3px 10px rgba(22,69,43,.3)}
+
+/* 左上角合併成一塊 */
+#skyChip{display:none!important}
+#hudStat{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:10px}
+#hudStat .hsep{width:1.5px;height:1.1em;background:rgba(22,69,43,.22);border-radius:2px}
+#hudStat .hw{font-weight:600;color:#3c5a49}
+#hudStat .hgo{font-style:normal;color:#3FA766;font-size:1.25em;line-height:1;margin-left:-2px}

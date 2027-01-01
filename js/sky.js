@@ -25,10 +25,7 @@ function skyApply(){
  var gray=SKY.wx==='rain'||SKY.wx==='storm'?.22:SKY.wx==='cloud'?.1:SKY.wx==='fog'?.18:0;
  t.style.background='linear-gradient(rgba(255,150,70,'+(warm*.22).toFixed(3)+'),rgba(255,190,110,'+(warm*.14).toFixed(3)+')),rgba(90,105,120,'+(gray*(1-k*.6)).toFixed(3)+')';
  if(SKY.wx==='fog')t.style.backdropFilter='blur(1.2px)';else t.style.backdropFilter='';
- var c=document.getElementById('skyChip');
- if(!c){c=document.createElement('div');c.id='skyChip';document.getElementById('hud').appendChild(c)}
- var WXI={clear:SKY.h<6||SKY.h>=18.7?'🌙':'☀️',cloud:'⛅',fog:'🌫️',rain:'🌧️',storm:'⛈️'};
- c.textContent=WXI[SKY.wx]+' '+skyName(SKY.h)+(SKY.wxName?'・'+SKY.wxName:'')+(SKY.temp!=null?' '+SKY.temp+'°':'');
+ if(typeof updateHUD==='function')updateHUD();
  rainOn(SKY.wx==='rain'||SKY.wx==='storm');
 }
 /* 下雨 */
@@ -68,4 +65,20 @@ function wxPull(){
  var t=setInterval(function(){if(document.getElementById('dark')){clearInterval(t);skyApply();wxPull()}},500);
  setInterval(skyApply,60000);setInterval(wxPull,900000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden){skyApply();wxPull()}});
+})();
+
+/* 左上角只留一塊：燈數＋天氣；點一下打開地圖 */
+function hudWx(){
+ var h=SKY.h==null?twHour():SKY.h,night=h<6||h>=18.7,I={clear:night?'🌙':'☀️',cloud:night?'☁️':'⛅',fog:'🌫️',rain:'🌧️',storm:'⛈️'};
+ return (I[SKY.wx]||'☀️')+(SKY.temp!=null?' '+SKY.temp+'°':'');
+}
+updateHUD=function(){
+ var n=typeof litCount==='function'?litCount():0,el=document.getElementById('hudStat');
+ if(el)el.innerHTML='💡 <b>'+n+'</b> 盞燈<span class="hsep"></span><span class="hw">'+hudWx()+'</span><i class="hgo">›</i>';
+ if(typeof scheduleSave==='function')scheduleSave();
+};
+(function(){
+ var t=setInterval(function(){var el=document.getElementById('hudStat');if(!el)return;clearInterval(t);
+  el.addEventListener('click',function(){if(typeof G!=='undefined'&&G.busy)return;if(typeof menuMap==='function')menuMap()});
+  updateHUD()},400);
 })();

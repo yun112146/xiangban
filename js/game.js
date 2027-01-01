@@ -1536,7 +1536,7 @@ function buildWorld(){
  buildGrid();
  /* 居民：只留幾位常駐的，其他人註冊了才會出現 */
  Object.keys(NPCS).forEach(function(k){var n=NPCS[k];n.c=mkChar(k,n.x,n.y,LOOK[k],n.name,{flip:n.x>900&&k!=='mayor'});if(k==='aunt'){n.c.el.style.display='none';n.c.el.style.visibility='hidden'}});
- G.player=mkChar('me',900,600,LOOK.youth,'',{speed:230});
+ G.player=mkChar('me',900,745,LOOK.youth,'',{speed:230});
  function npcT(k){var n=NPCS[k];return{id:k,sr:function(){var r=n.c.el.getBoundingClientRect(),z=cam.s;return[r.left-42*z,r.top-136*z,84*z,140*z]},depth:function(){return n.c.y+40},stand:n.stand,act:function(){talk(k)}}}
  function objT(id,key,dx,dy,stand,act){return{id:id,sr:function(){var e=typeof key==='string'?ents[key]:key;if(!e)return[0,0,0,0];var r=e.querySelector('.in').getBoundingClientRect();return[r.left,r.top,r.width,r.height]},depth:function(){return dy},stand:stand,act:act}}
  G.targets=G.targets.concat([npcT('mayor'),npcT('aunt'),npcT('uncle'),npcT('grandma'),
