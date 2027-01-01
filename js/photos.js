@@ -136,7 +136,7 @@ function pcRender(){
  var d=PH.pcd,p=PH.items[d.i],R=DBX.residents||{},me=myId();
  var ppl=Object.keys(R).filter(function(id){return id!==me}).map(function(id){return R[id]});
  modal('<div class="mh"><span class="ic">💌</span><div><h3>寄風景明信片</h3><small>對方只會看到「來自一位鄰居」</small></div></div>'+
-  '<div class="pcard mini"><img src="'+(PH.full[p.id]||p.th)+'" alt=""><div class="pct">'+esc(d.text||'　')+'</div></div>'+
+  '<div class="phcard mini"><img src="'+(PH.full[p.id]||p.th)+'" alt=""><div class="pct">'+esc(d.text||'　')+'</div></div>'+
   '<label>寄給誰？</label><div class="chips big"><button type="button" class="'+(d.to==='any'?'on':'')+'" onclick="PH.pcd.to=\'any\';pcRender()">🎲 隨機一位鄰居</button>'+ppl.map(function(r){return'<button type="button" class="'+(d.to===r.id?'on':'')+'" onclick="PH.pcd.to=\''+r.id+'\';pcRender()">'+esc(r.name)+'</button>'}).join('')+'</div>'+
   '<label>寫一句話</label><input class="bigin" maxlength="30" value="'+esc(d.text)+'" oninput="PH.pcd.text=this.value;var t=document.querySelector(\'.pct\');if(t)t.textContent=this.value||\'　\'">'+
   '<div class="mf big"><button type="button" class="btn ol" onclick="phOpen('+d.i+')">取消</button><button type="button" class="btn" onclick="pcSend()">💌 寄出</button></div>');
@@ -154,7 +154,7 @@ function phPcLoad(){
  apiCall('pc_list',{}).then(function(j){PH.pc=j.items||[];PH.pcLoaded=true;pcRecvRender();pcSeen()}).catch(function(e){if(!webAuthFail(e))phBody('<p class="mp">現在讀不到。</p>')})
 }
 function pcRecvRender(){
- var h=PH.pc.length?PH.pc.map(function(c,i){return'<div class="pcard" style="--r:'+((i%2?1:-1)*1.2)+'deg"><img src="'+c.img+'" alt=""><div class="pcb"><div class="pct">'+esc(c.text)+'</div><div class="pcs"><span class="stamp">📮</span><small>'+(c.re?'一位鄰居的回信':'來自一位鄰居')+''+(c.place?'・'+esc(c.place):'')+'</small></div></div><button type="button" class="pcx" onclick="pcDel('+i+')" aria-label="刪除">✕</button><button type="button" class="btn ol pcre" onclick="pcReply('+i+')">💌 回一句話</button></div>'}).join(''):'<p class="mp">還沒收到明信片。分享照片、也去看看別人的照片，有人也會寄給你。</p>';
+ var h=PH.pc.length?PH.pc.map(function(c,i){return'<div class="phcard" style="--r:'+((i%2?1:-1)*1.2)+'deg"><img src="'+c.img+'" alt=""><div class="pcb"><div class="pct">'+esc(c.text)+'</div><div class="pcs"><span class="stamp">📮</span><small>'+(c.re?'一位鄰居的回信':'來自一位鄰居')+''+(c.place?'・'+esc(c.place):'')+'</small></div></div><button type="button" class="pcx" onclick="pcDel('+i+')" aria-label="刪除">✕</button><button type="button" class="btn ol pcre" onclick="pcReply('+i+')">💌 回一句話</button></div>'}).join(''):'<p class="mp">還沒收到明信片。分享照片、也去看看別人的照片，有人也會寄給你。</p>';
  phBody(h+'<div class="mf"><button type="button" class="btn ol" onclick="openMenu()">← 回選單</button></div>');
 }
 function pcDel(i){var c=PH.pc[i];if(!c||!confirm('不要這張明信片了嗎？'))return;apiCall('pc_del',{id:c.id}).then(function(){PH.pc.splice(i,1);pcRecvRender()}).catch(function(){toast('刪除失敗')})}
@@ -172,7 +172,7 @@ function pcPull(){
 function pcReply(i){
  var c=PH.pc[i];if(!c)return;PH.rp={i:i,text:'謝謝你，收到很開心。'};
  modal('<div class="mh"><span class="ic">💌</span><div><h3>回一句話</h3><small>對方也不會知道你是誰</small></div></div>'+
-  '<div class="pcard mini"><img src="'+c.img+'" alt=""><div class="pct">'+esc(c.text)+'</div></div>'+
+  '<div class="phcard mini"><img src="'+c.img+'" alt=""><div class="pct">'+esc(c.text)+'</div></div>'+
   '<label>想說什麼？</label><div class="chips">'+['謝謝你，收到很開心。','我也喜歡那個地方。','下次一起去走走吧。','你也要保重身體喔。'].map(function(t){return'<button type="button" onclick="PH.rp.text=this.textContent;document.getElementById(\'rpIn\').value=PH.rp.text">'+t+'</button>'}).join('')+'</div>'+
   '<input id="rpIn" class="bigin" maxlength="30" value="'+esc(PH.rp.text)+'" oninput="PH.rp.text=this.value">'+
   '<div class="mf big"><button type="button" class="btn ol" onclick="openPhotos(\'pc\')">取消</button><button type="button" class="btn" onclick="pcReplySend()">💌 寄出</button></div>');

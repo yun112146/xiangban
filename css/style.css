@@ -661,13 +661,13 @@ label.sw input{width:22px;height:22px;flex:0 0 auto}
 .phpick{display:flex;align-items:center;justify-content:center;min-height:140px;border-radius:16px;border:2px dashed #BFE0CB;background:#F3FAF5;color:#3c7a57;font-weight:600;text-align:center;cursor:pointer;overflow:hidden;font-size:calc(17px*var(--u));line-height:1.6}
 .phpick.has{border-style:solid;padding:0}.phpick img{display:block;width:100%;max-height:150px;object-fit:cover}
 .ckl{display:flex;gap:10px;align-items:flex-start;font-size:calc(15px*var(--u));margin:12px 0 4px;line-height:1.5}.ckl input{width:22px;height:22px;flex:none;margin-top:2px}
-.pcard{position:relative;background:#fff;border-radius:6px;box-shadow:0 4px 14px rgba(22,69,43,.18);padding:10px 10px 12px;margin:10px 4px 16px;transform:rotate(var(--r,0deg))}
-.pcard img{display:block;width:100%;border-radius:3px;max-height:230px;object-fit:cover}
-.pcard .pct{font-size:calc(18px*var(--u));font-weight:600;color:#3b4a40;padding:10px 4px 4px;line-height:1.5;min-height:1.5em}
+.phcard{position:relative;background:#fff;border-radius:6px;box-shadow:0 4px 14px rgba(22,69,43,.18);padding:10px 10px 12px;margin:10px 4px 16px;transform:rotate(var(--r,0deg))}
+.phcard img{display:block;width:100%;border-radius:3px;max-height:230px;object-fit:cover}
+.phcard .pct{font-size:calc(18px*var(--u));font-weight:600;color:#3b4a40;padding:10px 4px 4px;line-height:1.5;min-height:1.5em}
 .pcs{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed #cfd8d2;margin-top:6px;padding-top:6px;color:#7a8a80}
 .stamp{display:inline-flex;align-items:center;justify-content:center;width:38px;height:44px;border:2px dotted #E9826B;border-radius:3px;font-size:22px;background:#FFF5F1}
 .pcx{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:16px;color:#5d7a69;cursor:pointer}
-.pcard.mini{--r:-1deg}
+.phcard.mini{--r:-1deg}
 .pcre{width:100%;margin-top:10px;min-height:44px}
 
 .phed{position:relative;border-radius:14px;overflow:hidden;background:#eef4ef;margin:4px 0 8px}.phed canvas{display:block;width:100%;height:auto}.phed canvas.edit{outline:3px solid #3FA766;outline-offset:-3px;cursor:crosshair}
