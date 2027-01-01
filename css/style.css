@@ -687,3 +687,15 @@ label.sw input{width:22px;height:22px;flex:0 0 auto}
 .mcat.one button>span>small{display:block;margin-top:3px;font-size:calc(15px*var(--u));font-weight:500;color:#5d7a69;line-height:1.35}
 body.introOn #world .ent.char{opacity:0!important;transition:none}
 #world .ent.char{transition:opacity .6s}
+
+/* 滾輪時間 */
+.dayr{display:flex;gap:6px;margin:6px 0 8px}.dayr button{flex:1;min-width:0;height:46px;border-radius:14px;border:0;background:#F0F5F2;color:#4F7A63;font-size:calc(18px*var(--u));font-weight:700;font-family:inherit;cursor:pointer}.dayr button.on{background:#3FA766;color:#fff}
+.wheels{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0}.wg{text-align:center}.wg small{display:block;color:#5d7a69;font-size:calc(14px*var(--u));margin-bottom:4px}
+.wdash{font-weight:700;color:#23503A;padding-top:18px}.wpair{display:flex;align-items:center;gap:2px;position:relative}.wpair>span{font-size:22px;font-weight:700;color:#23503A}
+.wheel{width:64px;height:138px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;text-align:center;position:relative;border-radius:14px;background:#F6FAF7;overscroll-behavior:contain;touch-action:pan-y}
+.wheel::-webkit-scrollbar{display:none}.wpad{height:46px}
+.wi{height:46px;line-height:46px;scroll-snap-align:center;font-size:calc(22px*var(--u));font-weight:500;color:#9db5a6;cursor:pointer;transition:color .15s,transform .15s}.wi.sel{color:#16452B;font-weight:800;transform:scale(1.18)}
+.wpair::after{content:"";position:absolute;left:0;right:0;top:46px;height:46px;border-radius:12px;background:rgba(63,167,102,.12);box-shadow:0 0 0 1.5px rgba(63,167,102,.4) inset;pointer-events:none}
+.mslot{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#F3FAF5;border-radius:14px;padding:10px 12px;margin:6px 0;font-size:calc(17px*var(--u));color:#23503A}.mslot b{font-weight:700}.mq{display:flex;gap:6px}.mq .btn{min-height:40px;padding:0 14px;min-width:0}
+
+.mslot{flex-wrap:wrap}.mslot>div:first-child{flex:1 1 100%}.mq{width:100%}.mq .btn{flex:1}
