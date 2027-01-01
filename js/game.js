@@ -550,6 +550,7 @@ function renderResidents(){
  Object.keys(DBX.houses).forEach(function(id){if(!seen[id])removeHouse(id)});
  buildGrid();
 }
+var CPY=[42,42,42];
 function addHouse(r,key){
  var pl=PLOTS[(r.slot|0)%PLOTS.length];if(!pl)return;
  var x=pl[0],y=pl[1],sv=Math.max(0,r.style|0),st=sv%10,shp=Math.min(2,Math.floor(sv/10)),mine=isMine(r),parts=[];
@@ -561,6 +562,7 @@ function addHouse(r,key){
  var rg=rng(Math.round(x*3+y)),cols=['#ee6c7e','#f8c94e','#fff7e6','#8ec5f0','#f59a4a'],extra=null;
  if(r.decor==='flower'){for(var i=0;i<7;i++)parts.push(mkEnt(flowerSVG(cols[i%5]),x-95+i*32+(rg()-.5)*10,y+14+rg()*26,16,22,'decor'))}
  else if(r.decor==='tree'){parts.push(mkEnt(tree(Math.round(x)%4),x+118,y+8,90,112));extra=[x+100,y-18,36,26];blocks.push(extra)}
+ else if(r.decor==='couplet'){var cp=mkEnt('<svg viewBox="0 0 120 96" width="120" height="96" style="overflow:visible"><rect x="28" y="42" width="10" height="48" rx="1" fill="#E8505B" stroke="#B83944" stroke-width="1"/><rect x="82" y="42" width="10" height="48" rx="1" fill="#E8505B" stroke="#B83944" stroke-width="1"/><path d="M33 52 v9 M33 70 v9 M87 52 v9 M87 70 v9" stroke="#FFD45A" stroke-width="2.6" stroke-linecap="round"/><path d="M38 40 H82" stroke="#E8505B" stroke-width="7" stroke-linecap="round"/><rect x="50" y="52" width="20" height="20" rx="2" transform="rotate(45 60 62)" fill="#E8505B" stroke="#B83944" stroke-width="1"/><text x="60" y="68" text-anchor="middle" font-size="16" font-weight="900" fill="#FFD45A" font-family="\'Noto Sans TC\',sans-serif">福</text></svg>',x,y,120,96,'decor');cp.querySelector('.in').style.marginTop=(CPY[shp]||0)+'px';cp.style.zIndex=Math.round(y+1003);parts.push(cp)}
  else if(r.decor&&r.decor!=='none'&&typeof decorSVG==='function'){parts.push(mkEnt(decorSVG(r.decor),x-100,y+6,80,100,'decor'))}
  if((r.lamps|0)>0){var nl=Math.min(5,r.lamps|0);for(var li=0;li<nl;li++){var lx=x+(li-(nl-1)/2)*30,ln=mkEnt('<svg viewBox="0 0 26 44" width="26" height="44" style="overflow:visible"><path d="M13 0 V10" stroke="#8A6A4A" stroke-width="1.6"/><ellipse cx="13" cy="26" rx="20" ry="20" fill="#FFE27A" opacity=".42"/><rect x="9" y="8" width="8" height="4" rx="1.5" fill="#C9A06A"/><ellipse cx="13" cy="24" rx="10" ry="12.5" fill="#FFCF4A" stroke="#E09B00" stroke-width="1.2"/><path d="M13 11.5 V36.5 M7 14 Q5 24 7 34 M19 14 Q21 24 19 34" stroke="#E6A300" stroke-width="1" fill="none"/><rect x="10" y="36" width="6" height="3.5" rx="1.5" fill="#C9A06A"/></svg>',lx,y,26,44,'decor');ln.style.zIndex=Math.round(y+1003);ln.querySelector('.in').style.marginTop='-'+(hh0-10)+'px';parts.push(ln)}}
  var chars=[];if(!mine){var rc=mkChar('rc_'+r.id,x+96,y+40,{img:(IMG[r.av]?r.av:'xiaoqi'),pd:r.look&&r.look.pd,url:avUrl(r.av,r.look)},r.name||'',{flip:true,speed:150});chars.push(rc)}
