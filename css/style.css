@@ -699,3 +699,7 @@ body.introOn #world .ent.char{opacity:0!important;transition:none}
 .mslot{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#F3FAF5;border-radius:14px;padding:10px 12px;margin:6px 0;font-size:calc(17px*var(--u));color:#23503A}.mslot b{font-weight:700}.mq{display:flex;gap:6px}.mq .btn{min-height:40px;padding:0 14px;min-width:0}
 
 .mslot{flex-wrap:wrap}.mslot>div:first-child{flex:1 1 100%}.mq{width:100%}.mq .btn{flex:1}
+/* 滑動搖桿 */
+#vp{touch-action:none}
+.joyRing{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(63,167,102,.14);box-shadow:0 0 0 3px rgba(63,167,102,.35) inset;pointer-events:none;z-index:4500}
+.joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(63,167,102,.85);box-shadow:0 3px 10px rgba(22,69,43,.3)}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#FFE600"><title>巷伴互助網站</title><meta name="claude:search" content="A 2D neighborhood game where residents tap characters and buildings to walk around a small street world, chat with neighbors, finish small helping quests and post on a bulletin board. Drawn in a flat industrial road-sign style with hazard stripes, yellow and blue signs and pictogram people. Also known as a community mutual-help game or town sim."><meta name="description" content="巷伴：給想引進互助合作制度的據點使用的協助遊戲"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%98%EF%B8%8F%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=1798814718"></head><body>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#FFE600"><title>巷伴互助網站</title><meta name="claude:search" content="A 2D neighborhood game where residents tap characters and buildings to walk around a small street world, chat with neighbors, finish small helping quests and post on a bulletin board. Drawn in a flat industrial road-sign style with hazard stripes, yellow and blue signs and pictogram people. Also known as a community mutual-help game or town sim."><meta name="description" content="巷伴：給想引進互助合作制度的據點使用的協助遊戲"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%98%EF%B8%8F%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=1798819039"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <filter id="soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter>
 <filter id="clay" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
@@ -44,7 +44,7 @@
  <div id="hud"><div class="pill2" id="hudStat" aria-live="polite"></div></div>
  <button id="pbtn" type="button" aria-label="打開口袋手機">📱<span>口袋</span><i id="pbadge"></i></button>
  <button id="fsbtn" type="button" aria-label="字的大小">Aa<span>字體</span></button>
- <div id="hint">👆 點居民或建築，就會自動走過去</div>
+ <div id="hint">👆 點一下會走過去，手指在畫面上滑動，角色就跟著走</div>
  <div id="quick" aria-label="快速前往">
   <button type="button" data-go="mayor"><b>🧓</b>里長伯</button>
   <button type="button" data-go="board"><b>📌</b>公佈欄</button>
@@ -58,23 +58,24 @@
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div id="mbox" tabindex="-1"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="fx"></div>
-<script src="js/logo.js?v=1798814718"></script>
-<script src="js/intro.js?v=1798814718"></script>
+<script src="js/logo.js?v=1798819039"></script>
+<script src="js/intro.js?v=1798819039"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="js/game.js?v=1798814718"></script>
-<script src="js/cloud.js?v=1798814718"></script>
-<script src="js/screens.js?v=1798814718"></script>
-<script src="js/paperdoll.js?v=1798814718"></script>
-<script src="js/flow.js?v=1798814718"></script>
-<script src="js/tips.js?v=1798814718"></script>
-<script src="js/lamps.js?v=1798814718"></script>
-<script src="js/thanks.js?v=1798814718"></script>
-<script src="js/sky.js?v=1798814718"></script>
-<script src="js/map.js?v=1798814718"></script>
-<script src="js/checkin.js?v=1798814718"></script>
-<script src="js/photos.js?v=1798814718"></script>
-<script src="js/myhome.js?v=1798814718"></script>
-<script src="js/cleanup.js?v=1798814718"></script>
+<script src="js/game.js?v=1798819039"></script>
+<script src="js/cloud.js?v=1798819039"></script>
+<script src="js/screens.js?v=1798819039"></script>
+<script src="js/paperdoll.js?v=1798819039"></script>
+<script src="js/flow.js?v=1798819039"></script>
+<script src="js/tips.js?v=1798819039"></script>
+<script src="js/lamps.js?v=1798819039"></script>
+<script src="js/thanks.js?v=1798819039"></script>
+<script src="js/sky.js?v=1798819039"></script>
+<script src="js/map.js?v=1798819039"></script>
+<script src="js/checkin.js?v=1798819039"></script>
+<script src="js/photos.js?v=1798819039"></script>
+<script src="js/myhome.js?v=1798819039"></script>
+<script src="js/drag.js?v=1798819039"></script>
+<script src="js/cleanup.js?v=1798819039"></script>
 </body></html>
