@@ -540,11 +540,20 @@ function subscribeResidents(){
  if(!dbOn()||DBX.sub)return;DBX.sub=true;
  try{DBX.db.collection('residents').onSnapshot(function(snap){var m={};snap.docs.forEach(function(d){m[d.id]=d.data()});DBX.residents=m;renderResidents()},function(){})}catch(e){}
 }
+var EFFSLOT={};
+/* 兩戶選到同一塊地時，自動把後來的挪到下一塊空地，房子不會疊在一起（每台手機算出來都一樣） */
+function resolveSlots(list){
+ var n=PLOTS.length,out={},taken={};if(!n)return out;
+ var arr=list.slice().sort(function(a,b){var sa=(a.slot|0)%n,sb=(b.slot|0)%n;if(sa!==sb)return sa-sb;return String(a.id)<String(b.id)?-1:1});
+ arr.forEach(function(r){var s=(r.slot|0)%n,t=0;while(taken[s]&&t<n){s=(s+1)%n;t++}taken[s]=1;out[r.id]=s});
+ return out;
+}
 function renderResidents(){
  if(!PLOTS.length)return;
  var list=allResidents(),seen={};
+ EFFSLOT=resolveSlots(list);
  list.forEach(function(r){
-  seen[r.id]=1;var key=JSON.stringify([r.style,r.sign,r.decor,r.slot,r.name,!!r.local,r.lamps|0]),h=DBX.houses[r.id];
+  seen[r.id]=1;var key=JSON.stringify([r.style,r.sign,r.decor,EFFSLOT[r.id],r.name,!!r.local,r.lamps|0]),h=DBX.houses[r.id];
   if(h&&h.key===key)return;if(h)removeHouse(r.id);addHouse(r,key);
  });
  Object.keys(DBX.houses).forEach(function(id){if(!seen[id])removeHouse(id)});
@@ -552,7 +561,7 @@ function renderResidents(){
 }
 var CPY=[42,42,42];
 function addHouse(r,key){
- var pl=PLOTS[(r.slot|0)%PLOTS.length];if(!pl)return;
+ var pl=PLOTS[(EFFSLOT[r.id]!=null?EFFSLOT[r.id]:(r.slot|0))%PLOTS.length];if(!pl)return;
  var x=pl[0],y=pl[1],sv=Math.max(0,r.style|0),st=sv%10,shp=Math.min(2,Math.floor(sv/10)),mine=isMine(r),parts=[];
  var hv=house(HOUSE_WALLS[st]||HOUSE_WALLS[0],0,0,null,shp);parts.push(mkEnt(hv,x,y,ISO.lw,ISO.lh));
  var blk=[x-72,y-50,144,54];blocks.push(blk);

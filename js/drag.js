@@ -67,12 +67,12 @@
   walkChar(P,tx,ty,null);
   if(typeof S!=='undefined'&&!S.hintShown){S.hintShown=true;var h=document.getElementById('hint');if(h)h.classList.add('off')}
  }
- document.addEventListener('keydown',function(e){
+ window.addEventListener('keydown',function(e){
   var k=map[e.key];if(!k||typing(e)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(window.G&&!G.busy&&!(typeof modalOpen!=='undefined'&&modalOpen))e.preventDefault();
   if(!K[k]){K[k]=1;if(!iv){iv=setInterval(step,120);step()}}
- });
- document.addEventListener('keyup',function(e){
+ },true);
+ window.addEventListener('keyup',function(e){
   var k=map[e.key];if(!k)return;K[k]=0;
   if(!K.u&&!K.d&&!K.l&&!K.r){clearInterval(iv);iv=0;if(window.G&&G.player){G.player.path=[];G.player.onArrive=null}}
  });
