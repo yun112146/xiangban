@@ -573,7 +573,7 @@ b,h1,h2,h3,h4,.btn{font-weight:700}
 .hp2{border:0;background:linear-gradient(#EAF8C8 0 30%,#EAF2FA 30% 100%)}
 
 /* ===== 公佈欄 / 郵筒：跟其他畫面一樣輕柔 ===== */
-.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:2px -2px 12px;padding:2px;scrollbar-width:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px;padding:2px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:0 0 auto;border:0;background:#F0F5F2;color:#4F7A63;font-weight:500;border-radius:999px;padding:9px 16px;min-height:0;font-size:calc(16px*var(--u));box-shadow:none;white-space:nowrap}
 .tabs button.on{background:#3FA766;color:#fff;box-shadow:0 3px 10px rgba(63,167,102,.3)}
@@ -674,3 +674,10 @@ label.sw input{width:22px;height:22px;flex:0 0 auto}
 .phbox{position:absolute;border:2px dashed #fff;background:rgba(63,167,102,.28);pointer-events:none;box-shadow:0 0 0 1px #3FA766}
 .phtools{display:flex;gap:8px;flex-wrap:wrap}.phtools .btn{flex:1;min-width:0;padding:0 8px;font-size:calc(15px*var(--u));min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center}.phtools .btn.on{background:#3FA766;color:#fff}
 .phst{font-size:calc(14px*var(--u))!important;color:#4b6a58;margin:8px 0 0!important}
+/* 小螢幕：底部兩顆按鈕不要超出 */
+#mbox .mf.big{gap:8px}
+#mbox .mf.big .btn,#mbox>.mf .btn{min-width:0;padding-left:12px;padding-right:12px;white-space:normal;line-height:1.25}
+#mbox .mf.big .btn:first-child:not(:last-child){flex:0 1 auto}
+#mbox .mf.big .btn:last-child{flex:1 1 0}
+#mbox .mf.big .btn:last-child{white-space:nowrap;padding-left:8px;padding-right:8px}
+#mbox .mf.big .btn:first-child:not(:last-child){padding-left:14px;padding-right:14px;font-size:calc(17px*var(--u))}
