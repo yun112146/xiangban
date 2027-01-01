@@ -1,5 +1,5 @@
 /* ============ 新流程：選角色 → 取名字 → 蓋家（形狀、顏色、門口小物、許願）→ 找到自己的家 ============ */
-HSTEPS=6;
+HSTEPS=3;
 STYLE_NAMES=HOUSE_NAMES;
 NEW.shape=0;NEW.style=0;NEW.wish='';NEW.nickOK='';
 var SHAPES=[['🏠','小平房'],['🏡','一般房子'],['🏢','兩層樓']];
@@ -34,9 +34,9 @@ function scrNameNext(){
   apiCall('nick',{name:nm},'').then(function(j){if(j.free){NEW.nickOK=nm;go()}else toast('「'+nm+'」已經有人用了，請換一個稱呼（可以加上姓氏或數字）')}).catch(function(){toast('連不上伺服器，請稍後再試')});return}
  go();
 }
-/* 蓋房子：6 步 */
+/* 蓋房子：3 步（形狀顏色 → 門牌 → 你會什麼；其餘之後再補） */
 function scrHouse(n){
- var T=['房子的形狀和顏色','門口的小東西','寫門牌','你會什麼','想請人幫什麼','方便的時段'],h=scrHead('🏠','蓋你的家','第 '+n+' 步，共 '+HSTEPS+' 步・'+T[n-1],n,HSTEPS);
+ var T=['房子的形狀和顏色','門牌和門口','你會什麼'],h=scrHead('🏠','蓋你的家','第 '+n+' 步，共 '+HSTEPS+' 步・'+T[n-1],n,HSTEPS);
  if(n===1){
   h+=housePrev()+'<label>形狀</label><div class="opts t">';
   SHAPES.forEach(function(s,i){h+='<button type="button" class="op'+(NEW.shape===i?' on':'')+'" onclick="NEW.shape='+i+';scrHouse(1)"><span class="oe">'+s[0]+'</span>'+s[1]+'</button>'});
@@ -44,25 +44,19 @@ function scrHouse(n){
   HOUSE_WALLS.forEach(function(w,i){h+='<button type="button" class="sw'+(NEW.style===i?' on':'')+'" style="background:'+w+'" onclick="NEW.style='+i+';scrHouse(1)" aria-label="'+HOUSE_NAMES[i]+'" aria-pressed="'+(NEW.style===i)+'"></button>'});
   h+='</div>'+scrNav(0,'下一步 ›','scrHouse(2)');
  }else if(n===2){
-  h+=housePrev()+'<div class="opts">';
-  DECORS.forEach(function(d){h+='<button type="button" class="op'+(NEW.decor===d[0]?' on':'')+'" onclick="NEW.decor=\''+d[0]+'\';scrHouse(2)"><span class="oe">'+d[1]+'</span>'+d[2]+'</button>'});
+  h+=housePrev()+'<label for="scSign">門牌上要寫什麼？</label><input id="scSign" class="bigin" maxlength="10" value="'+esc(NEW.sign)+'" placeholder="例如：阿嬤的小屋" oninput="NEW.sign=this.value;NEW.signAuto=false;var e=document.querySelector(\'.hsg\');e.textContent=this.value||\'你的家\'">';
+  h+='<label>門口放個小東西</label><div class="chips">';
+  DECORS.forEach(function(d){h+='<button type="button" class="'+(NEW.decor===d[0]?'on':'')+'" onclick="NEW.decor=\''+d[0]+'\';scrHouse(2)">'+d[1]+' '+d[2]+'</button>'});
   h+='</div>';
-  if(NEW.decor==='wish')h+='<label for="scWish">你希望家門口有什麼？</label><input id="scWish" class="bigin" maxlength="40" value="'+esc(NEW.wish)+'" placeholder="例如：一隻招財貓、一盆蘭花、鞦韆" oninput="NEW.wish=this.value;document.getElementById(\'scrNext\').disabled=!this.value.trim()"><p class="mp">寫下來，我們會收到，之後把它做出來。先用許願瓶放在你家門口。</p>';
+  if(NEW.decor==='wish')h+='<label for="scWish">你希望家門口有什麼？</label><input id="scWish" class="bigin" maxlength="40" value="'+esc(NEW.wish)+'" placeholder="例如：一隻招財貓、一盆蘭花、鞦韆" oninput="NEW.wish=this.value;document.getElementById(\'scrNext\').disabled=!this.value.trim()">';
   h+=scrNav(1,'下一步 ›','scrHouse(3)',NEW.decor==='wish'&&!(NEW.wish||'').trim());
- }else if(n===3){
-  h+=housePrev()+'<label for="scSign">門牌上要寫什麼？</label><input id="scSign" class="bigin" maxlength="10" value="'+esc(NEW.sign)+'" placeholder="例如：阿嬤的小屋" oninput="NEW.sign=this.value;NEW.signAuto=false;var e=document.querySelector(\'.hsg\');e.textContent=this.value||\'你的家\'">'+scrNav(2,'下一步 ›','scrHouse(4)');
- }else if(n===4||n===5){
-  var key=n===4?'skills':'wants',ch=n===4?SKILL_CH:WANT_CH;
-  h+='<p class="mp big">'+(n===4?'點一下就加進去，最多 3 個。每個人都有本事可以給別人。':'有想請人幫的事嗎？沒有也可以跳過。')+'</p><div class="chips big">';
-  ch.forEach(function(t){h+='<button type="button" class="'+(NEW[key].indexOf(t)>=0?'on':'')+'" onclick="tglIn(NEW.'+key+',\''+t+'\');scrHouse('+n+')">'+t+'</button>'});
-  h+='</div><label for="scOwn">想自己寫？</label><input id="scOwn" class="bigin" maxlength="14" placeholder="'+(n===4?'例如：做粿':'例如：陪我去銀行外面等')+'" onkeydown="if(event.key===\'Enter\'){var v=this.value.trim();if(v){tglIn(NEW.'+key+',v);scrHouse('+n+')}}">'+scrNav(n-1,'下一步 ›','scrHouse('+(n+1)+')',n===4&&!NEW.skills.length);
  }else{
-  h+='<p class="mp big">鄰居會在這些時間來找你。第一次見面約在社區據點。</p><div class="opts t">';
-  [['平日上午','🌅'],['平日下午','☀️'],['週末','🎈'],['都可以','👍']].forEach(function(t){h+='<button type="button" class="op'+(NEW.time===t[0]?' on':'')+'" onclick="NEW.time=\''+t[0]+'\';scrHouse(6)"><span class="oe">'+t[1]+'</span>'+t[0]+'</button>'});
-  h+='</div>'+scrNav(5,'🏠 蓋好了！','scrBuilt()',!NEW.time);
+  h+='<p class="mp big">點一下就加進去，最多 3 個。每個人都有本事可以給別人。</p><div class="chips big">';
+  SKILL_CH.forEach(function(t){h+='<button type="button" class="'+(NEW.skills.indexOf(t)>=0?'on':'')+'" onclick="tglIn(NEW.skills,\''+t+'\');scrHouse(3)">'+t+'</button>'});
+  h+='</div><label for="scOwn">想自己寫？</label><input id="scOwn" class="bigin" maxlength="14" placeholder="例如：做粿" onkeydown="if(event.key===\'Enter\'){var v=this.value.trim();if(v){tglIn(NEW.skills,v);scrHouse(3)}}">'+scrNav(2,'🏠 蓋好了！','scrBuilt()',!NEW.skills.length);
  }
  modal(h);flowHideX();
- if(n===3){var e=document.querySelector('.bigin');if(e&&!window.__noFocus)e.focus()}
+ if(n===2){var e=document.querySelector('.bigin');if(e&&!window.__noFocus)e.focus()}
 }
 /* 蓋好了：真的存起來，家出現在巷子裡，帶你去看 */
 function scrBuilt(){

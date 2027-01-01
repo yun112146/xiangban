@@ -91,19 +91,30 @@ function tipPublish(){
  var _om=openMenu;
  openMenu=function(){
   if(DL)return;
-  var n=litCount();
-  modal('<h2 class="mh">選單</h2><p class="mp">想做什麼，點一下就好</p><div class="mcat">'+
-   '<button type="button" onclick="closeModal();(WEB?openBoard():scrBoard())"><b>📌</b>公佈欄<small>求助、幫忙</small></button>'+
-   '<button type="button" onclick="openTips()"><b>🤫</b>秘招分享<small>大家的小撇步</small></button>'+
-   '<button type="button" onclick="closeModal();(typeof openMail===\'function\')&&openMail()"><b>✉️</b>寫信<small>寫給鄰居</small></button>'+
-   '<button type="button" onclick="menuHome()"><b>🏠</b>我的家<small>回家看看</small></button>'+
-   '<button type="button" onclick="menuNeighbors()"><b>👥</b>鄰居們<small>去串門子</small></button>'+
-   '<button type="button" onclick="menuMap()"><b>🗺️</b>巷子地圖<small>已亮 '+n+' 盞燈</small></button>'+
-   '<button type="button" onclick="openPhotos()"><b>📷</b>角落相簿<small>分享、寄明信片</small></button>'+
-   '<button type="button" onclick="ciOpen()"><b>💧</b>每日澆水<small>看它長出什麼</small></button></div>'+
+  modal('<h2 class="mh">選單</h2><p class="mp">想做什麼，點一下就好</p><div class="mcat one">'+
+   '<button type="button" onclick="menuGroup(\'help\')"><b>🤝</b><span>互助<small>求助、幫忙、講心事</small></span></button>'+
+   '<button type="button" onclick="menuGroup(\'talk\')"><b>💬</b><span>分享<small>生活小撇步、風景照片</small></span></button>'+
+   '<button type="button" onclick="menuGroup(\'me\')"><b>🏠</b><span>我的<small>家、鄰居、地圖、澆水</small></span></button></div>'+
    '<button type="button" class="btn ol" style="width:100%;margin-top:10px" onclick="menuMore()">⋯ 更多（字的大小、說明）</button>');
  };
 })();
+/* 三個大分類的第二層 */
+function menuGroup(g){
+ var n=litCount(),B=function(fn,ic,t,s){return'<button type="button" onclick="'+fn+'"><b>'+ic+'</b><span>'+t+'<small>'+s+'</small></span></button>'};
+ var G3={
+  help:['🤝 互助',[
+   B('closeModal();(WEB?openBoard():scrBoard())','📌','公佈欄','約真人見面：請人幫忙，或去幫別人'),
+   B('closeModal();(typeof openMail===\'function\')&&openMail()','✉️','解憂明信片','寫下心事，等鄰居回信')]],
+  talk:['💬 分享',[
+   B('openTips()','🤫','秘招分享','大家的生活小撇步'),
+   B('openPhotos()','📷','角落相簿','分享風景，寄風景明信片')]],
+  me:['🏠 我的',[
+   B('menuHome()','🏠','我的家','回家看看'),
+   B('menuNeighbors()','👥','鄰居們','去串門子'),
+   B('menuMap()','🗺️','巷子地圖','已亮 '+n+' 盞燈'),
+   B('ciOpen()','💧','每日澆水','看它長出什麼')]]}[g];
+ modal('<h2 class="mh">'+G3[0]+'</h2><div class="mcat one">'+G3[1].join('')+'</div><div class="mf"><button type="button" class="btn ol" onclick="openMenu()">← 回選單</button></div>');
+}
 /* 「更多」：把不常用的收在這裡 */
 menuMore=function(){
  var n=litCount();

@@ -7,7 +7,7 @@ function phLoadLocal(){try{return JSON.parse(localStorage.getItem('xb_photos')||
 function phSaveLocal(a){try{localStorage.setItem('xb_photos',JSON.stringify(a.slice(0,12)))}catch(e){}}
 function openPhotos(tab){
  PH.tab=tab||'all';
- var tb='<div class="tabs"><button type="button" class="'+(PH.tab==='all'?'on':'')+'" onclick="openPhotos(\'all\')">大家的照片</button><button type="button" class="'+(PH.tab==='pc'?'on':'')+'" onclick="openPhotos(\'pc\')">我的明信片'+(PH.pc.length?' '+PH.pc.length:'')+'</button></div>';
+ var tb='<div class="tabs"><button type="button" class="'+(PH.tab==='all'?'on':'')+'" onclick="openPhotos(\'all\')">大家的照片</button><button type="button" class="'+(PH.tab==='pc'?'on':'')+'" onclick="openPhotos(\'pc\')">風景明信片'+(PH.pc.length?' '+PH.pc.length:'')+'</button></div>';
  modal('<div class="mh"><span class="ic">📷</span><div><h3>角落相簿</h3><small>匿名分享社區裡的好地方</small></div></div>'+tb+'<div id="phBody"><p class="mp">讀取中…</p></div>');
  if(PH.tab==='pc'){phPcLoad();return}
  if(phCloud()){apiCall('photo_list',{}).then(function(j){PH.items=j.items||[];phListRender()}).catch(function(e){if(!webAuthFail(e))phBody('<p class="mp">現在讀不到，請晚一點再試。</p>')})}
@@ -129,13 +129,13 @@ function phPost(){
 /* ---- 寄成匿名明信片 ---- */
 function pcStart(i){
  var p=PH.items[i];if(!p)return;
- if(!phCloud()){toast('連上網路、建立了家，才能寄明信片');return}
+ if(!phCloud()){toast('連上網路、建立了家，才能寄風景明信片');return}
  PH.pcd={i:i,to:'any',text:'看到這裡，想到你。'};pcRender();
 }
 function pcRender(){
  var d=PH.pcd,p=PH.items[d.i],R=DBX.residents||{},me=myId();
  var ppl=Object.keys(R).filter(function(id){return id!==me}).map(function(id){return R[id]});
- modal('<div class="mh"><span class="ic">💌</span><div><h3>寄明信片</h3><small>對方只會看到「來自一位鄰居」</small></div></div>'+
+ modal('<div class="mh"><span class="ic">💌</span><div><h3>寄風景明信片</h3><small>對方只會看到「來自一位鄰居」</small></div></div>'+
   '<div class="pcard mini"><img src="'+(PH.full[p.id]||p.th)+'" alt=""><div class="pct">'+esc(d.text||'　')+'</div></div>'+
   '<label>寄給誰？</label><div class="chips big"><button type="button" class="'+(d.to==='any'?'on':'')+'" onclick="PH.pcd.to=\'any\';pcRender()">🎲 隨機一位鄰居</button>'+ppl.map(function(r){return'<button type="button" class="'+(d.to===r.id?'on':'')+'" onclick="PH.pcd.to=\''+r.id+'\';pcRender()">'+esc(r.name)+'</button>'}).join('')+'</div>'+
   '<label>寫一句話</label><input class="bigin" maxlength="30" value="'+esc(d.text)+'" oninput="PH.pcd.text=this.value;var t=document.querySelector(\'.pct\');if(t)t.textContent=this.value||\'　\'">'+
@@ -144,13 +144,13 @@ function pcRender(){
 function pcSend(){
  var d=PH.pcd,p=PH.items[d.i],t=(d.text||'').trim();if(!t){toast('寫一句話再寄');return}
  var sc=typeof scopeCheck==='function'&&scopeCheck(t);if(sc){toast('這裡不談醫療、金錢、法律');return}
- function go(img){apiCall('pc_send',{to:d.to,img:img,text:t,place:p.place||''}).then(function(){toast('💌 明信片寄出了');phOpen(d.i)}).catch(function(e){if(!webAuthFail(e))toast('沒寄成功，請再試一次')})}
+ function go(img){apiCall('pc_send',{to:d.to,img:img,text:t,place:p.place||''}).then(function(){toast('💌 風景明信片寄出了');phOpen(d.i)}).catch(function(e){if(!webAuthFail(e))toast('沒寄成功，請再試一次')})}
  var img=PH.full[p.id];if(img){go(img);return}
  apiCall('photo_img',{id:p.id}).then(function(j){PH.full[p.id]=j.img||p.th;go(PH.full[p.id])}).catch(function(){go(p.th)});
 }
 /* ---- 收到的明信片 ---- */
 function phPcLoad(){
- if(!phCloud()){phBody('<p class="mp">連上網路、建立了家，就能收到鄰居寄來的明信片。</p><div class="mf"><button type="button" class="btn ol" onclick="openMenu()">← 回選單</button></div>');return}
+ if(!phCloud()){phBody('<p class="mp">連上網路、建立了家，就能收到鄰居寄來的風景明信片。</p><div class="mf"><button type="button" class="btn ol" onclick="openMenu()">← 回選單</button></div>');return}
  apiCall('pc_list',{}).then(function(j){PH.pc=j.items||[];PH.pcLoaded=true;pcRecvRender();pcSeen()}).catch(function(e){if(!webAuthFail(e))phBody('<p class="mp">現在讀不到。</p>')})
 }
 function pcRecvRender(){
@@ -163,7 +163,7 @@ function pcPull(){
  if(!phCloud())return;
  apiCall('pc_list',{}).then(function(j){var n=(j.items||[]).length,k='xb_pc_seen_'+myId(),s=null;PH.pc=j.items||[];
   try{s=localStorage.getItem(k)}catch(e){}
-  if(s!==null&&n>(parseInt(s,10)||0)){toast('💌 你收到一張明信片！到「角落相簿」看看');try{localStorage.setItem(k,String(n))}catch(e){}}
+  if(s!==null&&n>(parseInt(s,10)||0)){toast('💌 你收到一張風景明信片！到「角落相簿」看看');try{localStorage.setItem(k,String(n))}catch(e){}}
   else if(s===null){try{localStorage.setItem(k,String(n))}catch(e){}}
  }).catch(function(){});
 }

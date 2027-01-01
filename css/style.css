@@ -682,3 +682,6 @@ label.sw input{width:22px;height:22px;flex:0 0 auto}
 #mbox .mf.big .btn:last-child{white-space:nowrap;padding-left:8px;padding-right:8px}
 #mbox .mf.big .btn:first-child:not(:last-child){padding-left:14px;padding-right:14px;font-size:calc(17px*var(--u))}
 #introSound{display:none!important}
+
+.mcat.one button>span{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;flex:1;font-weight:700;font-size:calc(21px*var(--u));color:#23503A;line-height:1.3}
+.mcat.one button>span>small{display:block;margin-top:3px;font-size:calc(15px*var(--u));font-weight:500;color:#5d7a69;line-height:1.35}
