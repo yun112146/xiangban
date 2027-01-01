@@ -512,3 +512,47 @@ b,h1,h2,h3,h4,.btn{font-weight:700}
 .cc.wide img{height:calc(120px*var(--u))}
 .pdw{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px}.pdw b{font-size:calc(22px*var(--u))}.pdw small{font-size:calc(15px*var(--u));color:#4b6a58;line-height:1.4}
 .cc img{height:calc(116px*var(--u))}
+
+/* ===== 質感調整：更輕、更安靜、留白多一點 ===== */
+#mbox{border:0;border-radius:24px;box-shadow:0 18px 50px rgba(22,69,43,.22),0 2px 8px rgba(22,69,43,.08);padding:22px 20px 20px;background:#fff}
+#mbox::before{height:0;margin:0;border:0;background:none}
+#mbox .mh h3,#mbox h2.mh{font-weight:700;letter-spacing:.02em}
+#mbox small{color:#6B8C79}
+.mx{border:0!important;background:#EEF5F0!important;color:#3D6650!important;box-shadow:none!important;border-radius:50%!important}
+.btn,.btn.ol{border:0;border-radius:16px;font-weight:500;letter-spacing:.03em;box-shadow:0 2px 6px rgba(22,69,43,.10)}
+.btn{background:#3FA766;color:#fff}.btn.ol{background:#EEF5F0;color:#2D5A44}
+.btn:disabled{background:#E6ECE8;color:#A9B8AF;box-shadow:none}
+.back{border:0;background:#EEF5F0;color:#3D6650;font-weight:500;box-shadow:none}
+/* 選單 */
+.mcat button,.mlist button{border:0;background:#F5F9F6;border-radius:20px;box-shadow:none;padding:18px 8px 14px;font-weight:500;color:#23503A;gap:6px}
+.mcat button b{font-size:30px;width:60px;height:60px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:50%;box-shadow:0 2px 8px rgba(22,69,43,.08);margin-bottom:2px}
+.mcat button small,.mlist small{font-weight:400;color:#7C9A8A}
+.mcat button:active,.mlist button:active{transform:scale(.97);background:#E8F3EC;box-shadow:none}
+/* 選角色 */
+.cc{border:0;background:#F5F9F6;border-radius:20px;box-shadow:none}
+.cc.on{background:#E3F2E8;box-shadow:0 0 0 2px #3FA766}
+.cc.wide{background:linear-gradient(135deg,#EAF6EE,#F5FAF7)}
+/* 自己搭配：預覽縮小、分類變成一排可滑動的小標籤，衣服一進來就看得到 */
+.pdprev{margin:0 0 6px;background:radial-gradient(circle at 50% 55%,#EAF6EE 0,#F5FAF7 60%,#fff 100%);border-radius:22px;padding:6px 0}
+.pdprev img{height:min(27vh,235px)}
+.pdtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:4px -4px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pdtabs::-webkit-scrollbar{display:none}
+.pdt{flex:0 0 auto;flex-direction:row;gap:0;padding:9px 16px;border:0;border-radius:999px;background:#F0F5F2;color:#4F7A63;font-weight:500;font-size:calc(16px*var(--u));box-shadow:none}
+.pdt span{display:none}
+.pdt.on{background:#3FA766;color:#fff;box-shadow:0 3px 10px rgba(63,167,102,.35)}
+.pdg{gap:10px}
+.pdi{border:0;background:#F7FAF8;border-radius:18px;box-shadow:none;min-height:calc(108px*var(--u));padding:8px 4px}
+.pdi b{font-weight:400;color:#4F7A63;font-size:calc(14px*var(--u))}
+.pdi.on{background:#E3F2E8;box-shadow:0 0 0 2px #3FA766}
+.pdi.on b{color:#23503A;font-weight:500}
+.pdi i{color:#9DB5A6}
+/* 蓋房子 / 輸入框 / 選項 */
+.op,.hc,.chips button{border:0;background:#F5F9F6;border-radius:18px;box-shadow:none;font-weight:500}
+.op.on,.hc.on,.chips button.on{background:#E3F2E8;box-shadow:0 0 0 2px #3FA766;color:#23503A}
+.bigin,#mbox input[type=text],#mbox input:not([type]),#mbox textarea{border:1.5px solid #D5E5DB;border-radius:16px;background:#FAFCFB;box-shadow:none}
+.bigin:focus,#mbox input:focus,#mbox textarea:focus{border-color:#3FA766;box-shadow:0 0 0 3px rgba(63,167,102,.18);outline:none}
+.sw{border:0;box-shadow:0 0 0 1.5px rgba(22,69,43,.14)}.sw.on{box-shadow:0 0 0 3px #3FA766}
+.hp2{border-radius:20px}
+.mh .ic{border:0!important;background:#EAF6EE!important;border-radius:14px!important;box-shadow:none!important}
+.hp2{border:0!important;box-shadow:none!important}
+.bar i,.prog i{border-radius:4px}
