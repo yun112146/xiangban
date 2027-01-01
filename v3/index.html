@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>巷伴 新畫風預覽</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe6e0;font-family:'Noto Sans TC',sans-serif}
+#vp{position:absolute;inset:0;overflow:hidden;touch-action:none}
+#w{position:absolute;left:0;top:0;width:2000px;height:1125px;transform-origin:0 0}
+#w>*{position:absolute}
+#ground{left:0;top:0;width:2000px;height:1125px}
+.s{transform:translate(-50%,-100%);pointer-events:none}
+.lamp .glow{position:absolute;left:14%;top:22%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,110,.85),rgba(255,214,110,0) 68%);opacity:0;transition:opacity 1.2s;mix-blend-mode:screen}
+body.night .lamp .glow{opacity:1}
+#dark{inset:0;position:absolute;width:2000px;height:1125px;background:#0d1b3d;opacity:0;transition:opacity 1.2s;pointer-events:none;mix-blend-mode:multiply}
+body.night #dark{opacity:.55}
+.lbl{position:absolute;transform:translate(-50%,-50%);background:#f6ecd6;border:2px solid #b89a6a;border-radius:10px;padding:3px 14px;font-weight:700;color:#4a3a22;font-size:22px;box-shadow:0 2px 4px rgba(0,0,0,.15);white-space:nowrap}
+#me{width:90px}
+#ui{position:fixed;left:10px;top:10px;display:flex;gap:8px;z-index:9}
+#ui button{font:700 16px 'Noto Sans TC',sans-serif;padding:10px 14px;border:2px solid #3FA766;background:#fff;border-radius:12px;color:#16452B}
+#tip{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(255,255,255,.9);padding:8px 14px;border-radius:12px;font-size:15px;color:#16452B;z-index:9;white-space:nowrap}
+</style></head><body>
+<div id="vp"><div id="w"><img id="ground" src="a/ground.jpg" alt=""></div></div>
+<div id="ui"><button id="bn">🌙 切換夜晚</button></div><div id="tip">點一下地面，角色就走過去（也可用方向鍵、手指滑動）</div>
+<script>
+var W=document.getElementById('w'),vp=document.getElementById('vp'),IM='a/';
+var H=[
+ ['h5',1350,450,300,'明的家'],['h0',170,830,270,'陳伯伯的家'],['h4',500,790,230,'君雅的家'],['h3',820,965,330,'阿美的家'],['h2',1790,760,290,'林阿嬤的家'],['h1',800,300,180,'小芹的家']];
+var PR=[['p1',290,400,190],['p1',900,470,110],['p1',1290,500,110],['p0',650,800,46],['p0',690,795,46],['p4',1100,990,75],['p5',1640,520,80],['p6',1600,430,90],['p2',350,560,70],['p3',1880,520,100],['p4',1420,960,75],['p2',1320,470,60]];
+var LA=[[700,640],[960,690],[1250,690],[1500,640],[455,520],[1050,470]];
+function add(src,x,y,w,cls,z){var i=document.createElement('img');i.src=IM+src+'.png';i.className='s '+(cls||'');i.style.left=x+'px';i.style.top=y+'px';i.style.width=w+'px';i.style.zIndex=Math.round(y);W.appendChild(i);return i}
+H.forEach(function(h){add(h[0],h[1],h[2],h[3]);if(h[4]){var l=document.createElement('div');l.className='lbl';l.textContent=h[4];l.style.left=h[1]+'px';l.style.top=(h[2]-h[3]*.42)+'px';l.style.zIndex=Math.round(h[2])+1;W.appendChild(l)}});
+PR.forEach(function(p){add(p[0],p[1],p[2],p[3])});
+LA.forEach(function(p){var d=document.createElement('div');d.className='s lamp';d.style.cssText='left:'+p[0]+'px;top:'+p[1]+'px;width:70px;z-index:'+p[1];d.innerHTML='<img src="'+IM+'l0.png" style="width:100%;display:block"><div class="glow"></div>';W.appendChild(d)});
+var dk=document.createElement('div');dk.id='dark';dk.style.zIndex=99999;W.appendChild(dk);
+var me=document.createElement('img');me.id='me';me.src=IM+'girl.webp';me.className='s';W.appendChild(me);
+var P={x:1110,y:880,tx:1110,ty:880};
+function fit(){var s=Math.max(innerHeight/1125*1.0,Math.min(innerWidth/2000,1.0));window.S=Math.max(s,.62)}
+function cam(){fit();var sx=innerWidth/2-P.x*S,sy=innerHeight/2-P.y*S;sx=Math.min(0,Math.max(innerWidth-2000*S,sx));sy=Math.min(0,Math.max(innerHeight-1125*S,sy));if(2000*S<innerWidth)sx=(innerWidth-2000*S)/2;if(1125*S<innerHeight)sy=(innerHeight-1125*S)/2;W.style.transform='translate('+sx+'px,'+sy+'px) scale('+S+')';cam.sx=sx;cam.sy=sy}
+var last=0;function tick(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;var dx=P.tx-P.x,dy=P.ty-P.y,d=Math.hypot(dx,dy);if(d>3){var st=Math.min(d,300*dt);P.x+=dx/d*st;P.y+=dy/d*st}
+ me.style.left=P.x+'px';me.style.top=P.y+'px';me.style.zIndex=Math.round(P.y);cam();requestAnimationFrame(tick)}requestAnimationFrame(tick);
+vp.addEventListener('click',function(e){P.tx=Math.max(40,Math.min(1960,(e.clientX-cam.sx)/S));P.ty=Math.max(300,Math.min(1100,(e.clientY-cam.sy)/S))});
+/* 滑動 */
+var dn=null;vp.addEventListener('pointerdown',function(e){dn={x:e.clientX,y:e.clientY,on:0}});
+addEventListener('pointermove',function(e){if(!dn)return;var dx=e.clientX-dn.x,dy=e.clientY-dn.y,m=Math.hypot(dx,dy);if(m>18){dn.on=1;P.tx=Math.max(40,Math.min(1960,P.x+dx/m*160));P.ty=Math.max(300,Math.min(1100,P.y+dy/m*160))}});
+addEventListener('pointerup',function(){if(dn&&dn.on){P.tx=P.x;P.ty=P.y;window._sw=1;setTimeout(function(){window._sw=0},60)}dn=null});
+vp.addEventListener('click',function(e){if(window._sw){e.stopImmediatePropagation()}},true);
+var K={};addEventListener('keydown',function(e){K[e.key]=1});addEventListener('keyup',function(e){K[e.key]=0;P.tx=P.x;P.ty=P.y});
+setInterval(function(){var x=(K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0),y=(K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0);if(x||y){var m=Math.hypot(x,y);P.tx=Math.max(40,Math.min(1960,P.x+x/m*140));P.ty=Math.max(300,Math.min(1100,P.y+y/m*140))}},100);
+var bn=document.getElementById('bn');bn.onclick=function(){document.body.classList.toggle('night');bn.textContent=document.body.classList.contains('night')?'☀️ 切換白天':'🌙 切換夜晚'};
+if(/night/.test(location.search))document.body.classList.add('night');
+</script></body></html>
