@@ -710,3 +710,5 @@ body.introOn #world .ent.char{opacity:0!important;transition:none}
 #hudStat .hsep{width:1.5px;height:1.1em;background:rgba(22,69,43,.22);border-radius:2px}
 #hudStat .hw{font-weight:600;color:#3c5a49}
 #hudStat .hgo{font-style:normal;color:#3FA766;font-size:1.25em;line-height:1;margin-left:-2px}
+
+body.avWait .meP{visibility:hidden}
