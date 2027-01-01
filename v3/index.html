@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>巷伴 新畫風預覽</title>
-<style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap"><style>
 html,body{margin:0;height:100%;overflow:hidden;background:#dfe6e0;font-family:'Noto Sans TC',sans-serif}
 #vp{position:absolute;inset:0;overflow:hidden;touch-action:none}
 #w{position:absolute;left:0;top:0;width:2000px;height:1125px;transform-origin:0 0}
@@ -10,9 +10,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#dfe6e0;font-family:'N
 body.night .lamp .glow{opacity:1}
 #dark{inset:0;position:absolute;width:2000px;height:1125px;background:#0d1b3d;opacity:0;transition:opacity 1.2s;pointer-events:none;mix-blend-mode:multiply}
 body.night #dark{opacity:.55}
-.lbl{position:absolute;transform:translate(-50%,-50%);background:#f6ecd6;border:2px solid #b89a6a;border-radius:10px;padding:3px 14px;font-weight:700;color:#4a3a22;font-size:22px;box-shadow:0 2px 4px rgba(0,0,0,.15);white-space:nowrap}
+.lbl{font-family:'Iansui','Noto Sans TC',sans-serif;font-weight:400!important;letter-spacing:1px;transform:translate(-50%,-50%) rotate(var(--r,0deg));position:absolute;transform:translate(-50%,-50%);background:#f6ecd6;border:2px solid #b89a6a;border-radius:10px;padding:3px 14px;color:#4a3a22;font-size:25px;box-shadow:0 2px 4px rgba(0,0,0,.15);white-space:nowrap}
 #me{width:90px}
-#grain{position:absolute;left:0;top:0;width:2000px;height:1125px;background:url(b/grain.png);opacity:.16;mix-blend-mode:multiply;pointer-events:none;z-index:99998}
+.sh{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(60,70,60,.30),rgba(60,70,60,0));pointer-events:none}
+#sun{position:absolute;left:0;top:0;width:2000px;height:1125px;pointer-events:none;z-index:99997;background:radial-gradient(ellipse at 20% 0%,rgba(255,240,200,.32),rgba(255,240,200,0) 60%),linear-gradient(180deg,rgba(255,246,220,.10),rgba(255,255,255,0) 50%,rgba(120,150,130,.08))}
+#cl{position:absolute;left:0;top:0;width:2000px;height:1125px;pointer-events:none;z-index:99996;overflow:hidden;opacity:.9}
+#cl i{position:absolute;width:520px;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,70,60,.10),rgba(40,70,60,0));animation:cl 70s linear infinite}
+@keyframes cl{from{transform:translateX(-600px)}to{transform:translateX(2200px)}}
+#chalk{position:absolute;left:0;top:0;width:2000px;height:1125px;pointer-events:none;z-index:1}
+#grain{position:absolute;left:0;top:0;width:2000px;height:1125px;background:url(b/grain.png);opacity:.07;mix-blend-mode:multiply;pointer-events:none;z-index:99998}
 #ui{position:fixed;left:10px;top:10px;display:flex;gap:8px;z-index:9}
 #ui button{font:700 16px 'Noto Sans TC',sans-serif;padding:10px 14px;border:2px solid #3FA766;background:#fff;border-radius:12px;color:#16452B}
 #tip{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(255,255,255,.9);padding:8px 14px;border-radius:12px;font-size:15px;color:#16452B;z-index:9;white-space:nowrap}
@@ -20,17 +26,22 @@ body.night #dark{opacity:.55}
 <div id="vp"><div id="w"><img src="b/ground.jpg" id="ground" alt=""></div></div>
 <div id="ui"><button id="bn">🌙 切換夜晚</button></div><div id="tip">點一下地面，角色就走過去（也可用方向鍵、手指滑動）</div>
 <script>
-var W=document.getElementById('w'),vp=document.getElementById('vp'),IM=(/before/.test(location.search)?'a/':'b/');
+var W=document.getElementById('w'),vp=document.getElementById('vp'),IM=(/graded/.test(location.search)?'b/':'a/');
 document.getElementById('ground').src=IM+'ground.jpg';
 var H=[
  ['h5',1350,450,300,'明的家'],['h0',170,830,270,'陳伯伯的家'],['h4',500,790,230,'君雅的家'],['h3',820,965,330,'阿美的家'],['h2',1790,760,290,'林阿嬤的家'],['h1',800,300,180,'小芹的家']];
 var PR=[['p1',290,400,190],['p1',1290,500,110],['p0',650,800,46],['p4',1100,990,75],['p5',1640,520,80],['p2',350,560,70]];
 var LA=[[700,640],[960,690],[1250,690],[1500,640],[455,520],[1050,470]];
-function add(src,x,y,w,cls,z){var i=document.createElement('img');i.src=IM+src+'.png';i.className='s '+(cls||'');i.style.left=x+'px';i.style.top=y+'px';i.style.width=w+'px';i.style.zIndex=Math.round(y);W.appendChild(i);return i}
-H.forEach(function(h){add(h[0],h[1],h[2],h[3]);if(h[4]){var l=document.createElement('div');l.className='lbl';l.textContent=h[4];l.style.left=h[1]+'px';l.style.top=(h[2]-h[3]*.42)+'px';l.style.zIndex=Math.round(h[2])+1;W.appendChild(l)}});
+function shadow(x,y,w){var d=document.createElement('div');d.className='sh';d.style.cssText='left:'+x+'px;top:'+(y-4)+'px;width:'+(w*.9)+'px;height:'+(w*.22)+'px;z-index:'+(Math.round(y)-1);W.appendChild(d)}
+function add(src,x,y,w,cls,z){shadow(x,y,w);var i=document.createElement('img');i.src=IM+src+'.png';i.className='s '+(cls||'');i.style.left=x+'px';i.style.top=y+'px';i.style.width=w+'px';i.style.zIndex=Math.round(y);W.appendChild(i);return i}
+H.forEach(function(h){add(h[0],h[1],h[2],h[3]);if(h[4]){var l=document.createElement('div');l.className='lbl';l.textContent=h[4];l.style.left=h[1]+'px';l.style.setProperty('--r',((h[1]%5)-2)*.8+'deg');l.style.top=(h[2]-h[3]*.42)+'px';l.style.zIndex=Math.round(h[2])+1;W.appendChild(l)}});
 PR.forEach(function(p){add(p[0],p[1],p[2],p[3])});
-LA.forEach(function(p){var d=document.createElement('div');d.className='s lamp';d.style.cssText='left:'+p[0]+'px;top:'+p[1]+'px;width:70px;z-index:'+p[1];d.innerHTML='<img src="'+IM+'l0.png" style="width:100%;display:block"><div class="glow"></div>';W.appendChild(d)});
-var gn=document.createElement('div');gn.id='grain';if(!/before/.test(location.search))W.appendChild(gn);
+LA.forEach(function(p){shadow(p[0],p[1],70);var d=document.createElement('div');d.className='s lamp';d.style.cssText='left:'+p[0]+'px;top:'+p[1]+'px;width:70px;z-index:'+p[1];d.innerHTML='<img src="'+IM+'l0.png" style="width:100%;display:block"><div class="glow"></div>';W.appendChild(d)});
+var gn=document.createElement('div');gn.id='grain';W.appendChild(gn);
+var ch=document.createElementNS('http://www.w3.org/2000/svg','svg');ch.id='chalk';ch.setAttribute('viewBox','0 0 2000 1125');
+ch.innerHTML='<g fill="none" stroke="#fffdf4" stroke-width="3.4" stroke-linecap="round" opacity=".75"><path d="M1240 850 l46 2 l-2 44 l-46 -2z M1286 852 l46 2 l-2 44 l-46 -2z M1196 894 l46 2 l-2 44 l-46 -2z M1240 896 l46 2 l-2 44 l-46 -2z M1284 898 l46 2 l-2 44 l-46 -2z"/><path d="M1262 868 q4 -2 8 0 M1216 912 q4 -2 8 0 M1306 870 q4 -2 8 0" stroke-width="2.6"/><path d="M120 980 q30 -30 60 0 t60 0" stroke="#ffe9a8" stroke-width="4"/><circle cx="1620" cy="900" r="16" stroke="#ffc8d0"/><path d="M1620 884 v-16 m0 48 v16 m-16 -32 h-16 m48 0 h16" stroke="#ffc8d0"/></g>';
+ch.setAttribute('width','2000');ch.setAttribute('height','1125');W.insertBefore(ch,W.children[1]);
+var sn=document.createElement('div');sn.id='sun';W.appendChild(sn);var cl=document.createElement('div');cl.id='cl';cl.innerHTML='<i style="top:80px;animation-delay:-10s"></i><i style="top:620px;animation-delay:-45s"></i>';W.appendChild(cl);
 var dk=document.createElement('div');dk.id='dark';dk.style.zIndex=99999;W.appendChild(dk);
 var me=document.createElement('img');me.id='me';me.src=IM+'girl.webp';me.className='s';W.appendChild(me);
 var P={x:1110,y:880,tx:1110,ty:880};
