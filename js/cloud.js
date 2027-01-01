@@ -86,6 +86,7 @@ var FBOPS={
    return FB.db.collection('residents').doc(rid).set(doc,{merge:true}).then(function(){return fbProfile(rid)}).then(function(pr){return{profile:pr}});
   });
  },
+ checkin:function(b){return fbMyRid().then(function(rid){var d=Math.max(0,Math.min(99999,b.days|0));return FB.db.collection('residents').doc(rid).set({ciDays:d,ciLast:String(b.last||'').slice(0,10)},{merge:true})}).then(function(){return{ok:true}})},
  residents:function(){return fbAll('residents',400).then(function(items){return{items:items}})},
  delme:function(){return fbMyRid().then(function(rid){
   return FB.db.collection('msgs').where('to','==',rid).get().then(function(q){return Promise.all(q.docs.map(function(d){return d.ref.delete()}))}).then(function(){

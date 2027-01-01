@@ -16,15 +16,31 @@ function plantSVG(st,big){
  if(st===5){g+='<rect x="46" y="54" width="9" height="42" rx="4" fill="#9A6B43"/><ellipse cx="50" cy="40" rx="38" ry="32" fill="'+L+'"/><ellipse cx="36" cy="34" rx="20" ry="16" fill="'+D+'" opacity=".45"/>'+[[30,34],[52,24],[68,40],[42,52],[60,56]].map(function(p){return'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="#F4883B"/><circle cx="'+(p[0]-2)+'" cy="'+(p[1]-2)+'" r="1.8" fill="#FFD3A0"/>'}).join('')+flower(22,62,6,F[0])+flower(78,64,6,F[1])}
  return g;
 }
-var CIENT=null;
-function plantPlace(){
- if(CIENT){CIENT.remove();CIENT=null}
- var h=DBX.houses&&DBX.houses[myId()];if(!h)return;var st=plantStage(ciGet().days);if(!st)return;
- var sc=[0,.5,.62,.78,.95,1.2][st],w=Math.round(100*sc);
- CIENT=mkEnt('<div class="plant">'+'<svg viewBox="0 0 100 100" width="'+w+'" height="'+w+'" style="overflow:visible">'+plantSVG(st)+'</svg></div>',h.x+140,h.y+14,w,w,'decor');
+var CIENT={};
+function ciDaysOf(id){
+ var r=DBX.residents&&DBX.residents[id],cd=r&&r.ciDays|0;
+ if(id===myId()){var l=ciGet().days|0;return Math.max(l,cd)}
+ return cd;
 }
+function plantPlace(){
+ Object.keys(CIENT).forEach(function(k){CIENT[k].remove()});CIENT={};
+ Object.keys(DBX.houses||{}).forEach(function(id){
+  var h=DBX.houses[id],st=plantStage(ciDaysOf(id));if(!st)return;
+  var sc=[0,.5,.62,.78,.95,1.2][st],w=Math.round(100*sc);
+  CIENT[id]=mkEnt('<div class="plant"><svg viewBox="0 0 100 100" width="'+w+'" height="'+w+'" style="overflow:visible">'+plantSVG(st)+'</svg></div>',h.x+140,h.y+14,w,w,'decor');
+ });
+}
+/* 雲端同步：取兩邊較大的天數；本機比雲端多就推上去 */
+function ciSync(){
+ if(typeof wbOn!=='function'||!wbOn()||!DBX.residents)return;
+ var me=DBX.residents[myId()];if(!me)return;
+ var c=ciGet(),cd=me.ciDays|0;
+ if(cd>c.days){c.days=cd;if((me.ciLast||'')>c.last)c.last=me.ciLast;ciSet(c);plantPlace()}
+ else if(c.days>cd&&!CISYNC){CISYNC=1;apiCall('checkin',{days:c.days,last:c.last}).then(function(){me.ciDays=c.days;me.ciLast=c.last}).catch(function(){}).then(function(){CISYNC=0})}
+}
+var CISYNC=0;
 function ciOpen(auto){
- var c=ciGet(),today=twDate(),done=c.last===today,st=plantStage(c.days),nxt=[1,3,7,14,30].filter(function(x){return x>c.days})[0];
+ ciSync();var c=ciGet(),today=twDate(),done=c.last===today,st=plantStage(c.days),nxt=[1,3,7,14,30].filter(function(x){return x>c.days})[0];
  var doy=Math.floor((Date.parse(today)||Date.now())/864e5),quote=CIQ[doy%CIQ.length];
  var wx=(typeof SKY!=='undefined'&&SKY.wxName)?'台中今天'+SKY.wxName+(SKY.temp!=null?'，'+SKY.temp+' 度':'')+'。':'';
  var h='<div class="mh"><span class="ic">🌱</span><div><h3>'+(done?'今天已經簽到了':'早安，今天也來了嗎？')+'</h3><small>'+(wx||'歡迎回到巷子')+'</small></div></div>'+
@@ -35,14 +51,14 @@ function ciOpen(auto){
  modal(h);
 }
 function ciDo(){
- var c=ciGet(),t=twDate();if(c.last!==t){c.days++;c.last=t;ciSet(c)}
+ var c=ciGet(),t=twDate();if(c.last!==t){c.days=Math.max(c.days,ciDaysOf(myId()))+1;c.last=t;ciSet(c);if(typeof wbOn==='function'&&wbOn())apiCall('checkin',{days:c.days,last:t}).then(function(){var m=DBX.residents&&DBX.residents[myId()];if(m){m.ciDays=c.days;m.ciLast=t}}).catch(function(){})}
  closeModal();plantPlace();
  var h=DBX.houses&&DBX.houses[myId()];
  toast('🌱 簽到完成！已經來了 '+c.days+' 天'+(plantStage(c.days)>plantStage(c.days-1)?'，植物長大了！':''));
  if(h&&G.player&&!G.busy){cam.focus=[h.x+60,h.y];setTimeout(function(){cam.focus=null},2600)}
 }
 (function(){
- var _rr=renderResidents;renderResidents=function(){var r=_rr.apply(this,arguments);setTimeout(plantPlace,50);return r};
+ var _rr=renderResidents;renderResidents=function(){var r=_rr.apply(this,arguments);setTimeout(function(){ciSync();plantPlace()},50);return r};
  var tries=0,t=setInterval(function(){
   tries++;if(tries>120){clearInterval(t);return}
   if(!(S.reg||DBX.uid)||DL||modalOpen||G.busy||(typeof ONB!=='undefined'&&ONB))return;
