@@ -100,7 +100,7 @@ function tipPublish(){
    '<button type="button" onclick="menuNeighbors()"><b>👥</b>鄰居們<small>去串門子</small></button>'+
    '<button type="button" onclick="menuMap()"><b>🗺️</b>巷子地圖<small>已亮 '+n+' 盞燈</small></button>'+
    '<button type="button" onclick="openPhotos()"><b>📷</b>角落相簿<small>分享、寄明信片</small></button>'+
-   '<button type="button" onclick="ciOpen()"><b>🌱</b>每日簽到<small>植物會長大</small></button></div>'+
+   '<button type="button" onclick="ciOpen()"><b>💧</b>每日澆水<small>看它長出什麼</small></button></div>'+
    '<button type="button" class="btn ol" style="width:100%;margin-top:10px" onclick="menuMore()">⋯ 更多（字的大小、說明）</button>');
  };
 })();

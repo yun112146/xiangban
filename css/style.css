@@ -681,3 +681,4 @@ label.sw input{width:22px;height:22px;flex:0 0 auto}
 #mbox .mf.big .btn:last-child{flex:1 1 0}
 #mbox .mf.big .btn:last-child{white-space:nowrap;padding-left:8px;padding-right:8px}
 #mbox .mf.big .btn:first-child:not(:last-child){padding-left:14px;padding-right:14px;font-size:calc(17px*var(--u))}
+#introSound{display:none!important}
