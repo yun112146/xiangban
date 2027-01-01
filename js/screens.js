@@ -111,16 +111,7 @@ function scrPostPick(kind,t){
  modal(scrHead('📌','貼上公佈欄','確認一下就可以貼出去')+'<div class="pcard '+kind+'"><img src="'+IMG[NEW.av].u+'" alt=""><div class="pt"><span class="pk">'+(kind==='need'?'需要幫忙':'可以幫忙')+'</span><b>'+esc(NEW.name||'我')+'</b><p>'+(t||'（自己寫）')+'</p></div></div><div class="mf big"><button type="button" class="btn ol" onclick="scrPost(\''+kind+'\')">‹ 上一步</button><button type="button" class="btn" onclick="closeModal();toast(\'📌 已貼上公佈欄（示範）\')">貼上去</button></div>');
 }
 
-/* 審稿用：左下角的小選單（確認版面之後會移除） */
-(function(){
- function add(){
-  if(document.getElementById('scrDev'))return;
-  var d=document.createElement('div');d.id='scrDev';
-  d.innerHTML='<b>畫面預覽</b><button type="button" onclick="scrPick()">① 選角色</button><button type="button" onclick="scrHouse(1)">② 蓋房子</button><button type="button" onclick="scrBoard()">③ 公佈欄</button><button type="button" onclick="lightNext()">💡 點亮一盞</button><button type="button" onclick="lightAll()">💡 全部點亮</button><button type="button" onclick="demoResident()">👥 加一位居民</button>';
-  document.body.appendChild(d);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
-})();
+
 
 /* ============ 傳統小物（門口配件） ============ */
 DECORS=[['flower','🌼','小花園'],['tree','🌳','小樹'],['lantern','🏮','紅燈籠'],['couplet','🧧','春聯福字'],['bamboo','🪑','竹椅'],['lotus','🌸','蓮花水缸'],['shrine','⛩️','土地公小廟'],['sieve','🥕','曬蘿蔔乾'],['none','—','都不要']];
