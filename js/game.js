@@ -559,7 +559,7 @@ function renderResidents(){
  Object.keys(DBX.houses).forEach(function(id){if(!seen[id])removeHouse(id)});
  buildGrid();
 }
-var CPY=[42,42,42];
+var CPY=[22,22,22];
 function addHouse(r,key){
  var pl=PLOTS[(EFFSLOT[r.id]!=null?EFFSLOT[r.id]:(r.slot|0))%PLOTS.length];if(!pl)return;
  var x=pl[0],y=pl[1],sv=Math.max(0,r.style|0),st=sv%10,shp=Math.min(2,Math.floor(sv/10)),mine=isMine(r),parts=[];
