@@ -138,7 +138,7 @@ function view(){
   h+='<h2>📷 角落相簿（'+D.photos.length+'）</h2>'+(D.photos.length?'<div class="grid">'+D.photos.slice(0,24).map(function(p){return'<div class="card"><img src="'+esc(p.th||'')+'" alt=""><div>'+esc(p.cap||'（沒有說明）')+'</div><div class="meta">'+esc(nm(p.rid))+'　'+when(p.ts)+'</div><div class="row"><button class="btn red sm" onclick="photoDel(\''+p.id+'\')">刪除</button></div></div>'}).join('')+'</div>':'<p class="empty">沒有照片</p>');
   h+='<h2>📮 解憂明信片（'+D.cards.length+'）</h2>'+(D.cards.length?D.cards.slice(0,30).map(function(c){return'<div class="card"><div>'+esc(c.text)+'</div><div class="meta">'+(c.anon?'匿名（實際：'+esc(nm(c.rid))+'）':esc(c.name||nm(c.rid)))+'　'+when(c.ts)+'　回覆 '+((c.replies||[]).length)+'</div>'+(c.replies||[]).map(function(x){return'<div class="resp">'+esc(x.name||nm(x.rid))+'：'+esc(x.text)+' <button class="btn red sm" onclick="cardRespDel(\''+c.id+'\',\''+x.id+'\')">刪</button></div>'}).join('')+'<div class="row"><button class="btn red sm" onclick="colDel(\'cards\',\''+c.id+'\')">刪除這張</button></div></div>'}).join(''):'<p class="empty">沒有</p>');
   h+='<h2>💡 秘招分享（'+D.tips.length+'）</h2>'+(D.tips.length?D.tips.slice(0,30).map(function(c){return'<div class="card"><h3>'+esc(c.title)+'</h3><div>'+esc(c.text)+'</div><div class="meta">'+esc(c.name||nm(c.rid))+'　'+when(c.ts)+'</div><div class="row"><button class="btn red sm" onclick="colDel(\'tips\',\''+c.id+'\')">刪除</button></div></div>'}).join(''):'<p class="empty">沒有</p>');
-  h+='<h2>💬 串門子留言（'+D.msgs.length+'）</h2>'+(D.msgs.length?D.msgs.slice(0,40).map(function(c){return'<div class="card"><div>'+esc(c.text)+'</div><div class="meta">'+esc(nm(c.from))+' → '+esc(nm(c.to))+'　'+when(c.ts)+'</div><div class="row"><button class="btn red sm" onclick="colDel(\'msgs\',\''+c.id+'\')">刪除</button></div></div>'}).join(''):'<p class="empty">沒有</p>');
+  h+='<h2>💬 串門子留言（'+D.msgs.length+'）</h2>'+(D.msgs.length?D.msgs.slice(0,40).map(function(c){return'<div class="card"><div>'+esc(c.text)+(c.au?' <button class="btn ol sm" onclick="auPlay(this,\''+c.id+'\')">▶ 聽語音（'+(c.dur||'?')+' 秒）</button>':'')+'</div><div class="meta">'+esc(nm(c.from))+' → '+esc(nm(c.to))+'　'+when(c.ts)+'</div><div class="row"><button class="btn red sm" onclick="colDel(\'msgs\',\''+c.id+'\')">刪除</button></div></div>'}).join(''):'<p class="empty">沒有</p>');
   return h}
  if(t==='res'){var ids=Object.keys(D.res).sort(function(a,b){return (D.res[a].ts||0)-(D.res[b].ts||0)});
   return '<p class="meta">共 '+ids.length+' 位居民。「重設家門鑰匙」會產生新的 4 位數，請當面或電話告訴本人。</p>'+ids.map(function(id){var r=D.res[id];return'<div class="card"><h3>'+esc(r.name||'（無名）')+'　<span class="meta">'+esc(r.job||'')+'</span></h3><div class="meta">會：'+esc((r.skills||[]).join('、')||'—')+'　想學：'+esc((r.wants||[]).join('、')||'—')+'</div><div class="meta">方便時段：'+esc(r.time||'—')+'　加入 '+when(r.ts)+(r.ciDays?'　澆水 '+r.ciDays+' 天':'')+'</div><div class="row"><button class="btn ol sm" onclick="resetPin(\''+id+'\')">重設家門鑰匙</button><button class="btn red sm" onclick="delRes(\''+id+'\')">移除這位居民</button></div></div>'}).join('')}
@@ -191,7 +191,7 @@ function statCsv(){
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='巷伴數據_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();
 }
 /* ---------- 資料與備份 ---------- */
-var BK={cols:['residents','posts','cards','tips','thanks','msgs','wishes','photos','photoimg','postcards','progress','stats'],n:null};
+var BK={cols:['residents','posts','cards','tips','thanks','msgs','msgau','wishes','photos','photoimg','postcards','progress','stats'],n:null};
 function dataView(){
  var h='<p class="meta">Firebase 免費方案（Spark）有用量上限：每天讀 5 萬次、寫 2 萬次，總共存 1 GB。這裡讓你看目前用了多少，也可以把全部資料備份到自己的電腦。</p>'+
   '<div class="row" style="margin:0 0 8px"><button class="btn" onclick="bkCount()">📦 計算目前的資料量</button><button class="btn ol" onclick="bkExport()">⬇ 備份全部資料（JSON）</button></div>';
@@ -200,7 +200,7 @@ function dataView(){
  '<div class="card"><h3>⚠️ 用量提醒</h3><div class="meta" style="font-size:16px">遊戲會定時更新資料，已調成每 2～3 分鐘一次，畫面在背景時會暫停。居民多了、同時上線的人多了，讀取次數會快速增加。<br>如果某天出現「quota exceeded」或大家同時讀不到資料，代表當天用量用完，隔天（台灣時間下午 3 點重置）會恢復。<br>要避免，可把 Firebase 升級為 Blaze（隨用隨付），並在「預算與警示」設 NT$100 的上限提醒；免費額度照舊，超過才會收費。</div></div>';
  return h;
 }
-function bkLabel(c){return{residents:'居民',posts:'公佈欄',cards:'解憂明信片',tips:'秘招',thanks:'感謝卡',msgs:'留言',wishes:'許願',photos:'相簿縮圖',photoimg:'相簿大圖',postcards:'風景明信片',progress:'遊戲進度',stats:'統計'}[c]||c}
+function bkLabel(c){return{residents:'居民',posts:'公佈欄',cards:'解憂明信片',tips:'秘招',thanks:'感謝卡',msgs:'留言',msgau:'語音留言',wishes:'許願',photos:'相簿縮圖',photoimg:'相簿大圖',postcards:'風景明信片',progress:'遊戲進度',stats:'統計'}[c]||c}
 function bkCount(){
  toast('計算中…');var out=[];
  Promise.all(BK.cols.map(function(c){return db.collection(c).limit(2000).get().then(function(q){var b=0;q.docs.forEach(function(d){b+=JSON.stringify(d.data()).length});return{c:c,label:bkLabel(c),n:q.docs.length,kb:b/1024}}).catch(function(){return{c:c,label:bkLabel(c),n:0,kb:0}})})).then(function(r){
@@ -239,7 +239,8 @@ function cardRespDel(cid,rid){
  if(!ask('刪除這則回覆？'))return;var ref=db.collection('cards').doc(cid);
  db.runTransaction(function(t){return t.get(ref).then(function(d){t.update(ref,{replies:(d.data().replies||[]).filter(function(x){return x.id!==rid})})})}).then(function(){toast('已刪除');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))});
 }
-function colDel(col,id){if(!ask('確定刪除？不能復原。'))return;db.collection(col).doc(id).delete().then(function(){toast('已刪除');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))})}
+function auPlay(b,id){b.textContent='載入中…';db.collection('msgau').doc(id).get().then(function(d){if(!d.exists){b.textContent='找不到語音';return}var a=new Audio(d.data().b64);a.play();b.textContent='🔊 播放中'}).catch(function(e){b.textContent='沒成功：'+(e.code||e.message)})}
+function colDel(col,id){if(!ask('確定刪除？不能復原。'))return;(col==='msgs'?db.collection('msgau').doc(id).delete().catch(function(){}):Promise.resolve()).then(function(){return db.collection(col).doc(id).delete()}).then(function(){toast('已刪除');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))})}
 function photoDel(id){if(!ask('確定下架這張照片？'))return;Promise.all([db.collection('photos').doc(id).delete(),db.collection('photoimg').doc(id).delete().catch(function(){})]).then(function(){toast('已下架');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))})}
 function photoKeep(id){db.collection('photos').doc(id).update({reports:0}).then(function(){toast('已保留');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))})}
 function hash(pin,rid){var s=String(pin)+':'+rid+':xb1';return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')})}

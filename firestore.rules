@@ -48,6 +48,12 @@ service cloud.firestore {
       allow create: if signed() && owns(request.resource.data.from);
       allow delete: if isAdmin() || owns(resource.data.to) || owns(resource.data.from);
     }
+    match /msgau/{id} {
+      allow read: if signed();
+      allow create: if signed() && owns(request.resource.data.from) && request.resource.data.b64.size() < 200000
+        && request.resource.data.b64.matches('data:audio/.*');
+      allow delete: if isAdmin() || owns(resource.data.to) || owns(resource.data.from);
+    }
     match /wishes/{id} {
       allow create: if signed() && owns(request.resource.data.rid);
       allow read: if isAdmin() || owns(resource.data.rid);

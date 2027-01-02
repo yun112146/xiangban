@@ -724,3 +724,8 @@ body.avWait .meP{visibility:hidden}
 .modal{height:100vh;height:100dvh}
 #mbox{max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #mbox>.mx{position:sticky!important;top:2px!important;right:auto!important;float:none;margin:-8px -6px -36px auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;z-index:5}
+
+.vmbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
+.vmbar audio{width:100%;height:44px}
+.vmdot{width:14px;height:14px;border-radius:50%;background:#E5484D;animation:micp 1s infinite}
+.vmplay{min-height:40px;margin-right:6px}
