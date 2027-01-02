@@ -38,6 +38,24 @@ textarea,input[type=text],input[type=password]{width:100%;font:inherit;border:2p
 .sum div{background:#fff;border:2px solid #E1EFE6;border-radius:14px;padding:10px;text-align:center}
 .sum b{display:block;font-size:28px}
 .note{background:#FFFBEA;border:2px dashed #E8D48A;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:16px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.kpi div{background:#fff;border:2px solid #E1EFE6;border-radius:14px;padding:12px}
+.kpi b{display:block;font-size:30px;line-height:1.1}.kpi span{font-size:15px;color:#5d7a69}
+.bars{background:#fff;border:2px solid #E1EFE6;border-radius:14px;padding:12px 14px;margin:10px 0}
+.bars h3{margin:0 0 8px;font-size:18px}
+.br{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:16px}
+.br i{flex:0 0 5.5em;font-style:normal;text-align:right;color:#3c5a49;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br u{flex:1;height:20px;background:#EAF3EE;border-radius:6px;position:relative;text-decoration:none}
+.br u s{display:block;height:100%;background:#3FA766;border-radius:6px;text-decoration:none}
+.br u s.b{background:#F2B35E}
+.br em{flex:0 0 2.2em;font-style:normal;font-weight:700}
+.lg{font-size:14px;color:#5d7a69;margin-top:6px}.lg span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}
+.wk{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:8px}
+.wk div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:13px;color:#5d7a69}
+.wk .col{display:flex;flex-direction:row;justify-content:stretch;align-items:flex-end;gap:2px;width:100%;height:120px;flex:none}
+.wk .col s{flex:1;background:#3FA766;border-radius:4px 4px 0 0;min-height:2px;text-decoration:none;position:relative}
+.wk .col s.b{background:#F2B35E}.wk .col s.c{background:#5B8DD6}
+@media print{header,nav,.row,.noprint{display:none!important}body{background:#fff;font-size:14px}.card,.bars,.kpi div{break-inside:avoid;box-shadow:none}}
 </style></head><body>
 <div id="app"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -92,7 +110,7 @@ function pending(){return D.posts.filter(function(p){return p.status==='open'&&(
 function waiting(){return D.posts.filter(function(p){return p.status==='open'&&!(p.resp||[]).length})}
 function reported(){return D.photos.filter(function(p){return (p.reports|0)>0})}
 function render(){
- var tabs=[['todo','待處理',pending().length],['wait','等人回應',0],['done','已完成',0],['rep','被檢舉',reported().length],['content','內容管理',0],['res','居民',0],['sum','總覽',0]];
+ var tabs=[['todo','待處理',pending().length],['wait','等人回應',0],['done','已完成',0],['rep','被檢舉',reported().length],['content','內容管理',0],['res','居民',0],['sum','總覽',0],['stat','數據報告',0]];
  var h='<header><h1>🏮 牽線人工作台<small>只有牽線人看得到這一頁</small></h1><button class="btn ol sm" onclick="load()">重新整理</button><button class="btn ol sm" onclick="logout()">登出</button></header><nav>'+
   tabs.map(function(t){return'<button class="'+(D.tab===t[0]?'on':'')+'" onclick="D.tab=\''+t[0]+'\';render()">'+t[1]+(t[2]?'<b>'+t[2]+'</b>':'')+'</button>'}).join('')+'</nav><main>'+view()+'</main>';
  A.innerHTML=h;
@@ -124,10 +142,52 @@ function view(){
   return h}
  if(t==='res'){var ids=Object.keys(D.res).sort(function(a,b){return (D.res[a].ts||0)-(D.res[b].ts||0)});
   return '<p class="meta">共 '+ids.length+' 位居民。「重設家門鑰匙」會產生新的 4 位數，請當面或電話告訴本人。</p>'+ids.map(function(id){var r=D.res[id];return'<div class="card"><h3>'+esc(r.name||'（無名）')+'　<span class="meta">'+esc(r.job||'')+'</span></h3><div class="meta">會：'+esc((r.skills||[]).join('、')||'—')+'　想學：'+esc((r.wants||[]).join('、')||'—')+'</div><div class="meta">方便時段：'+esc(r.time||'—')+'　加入 '+when(r.ts)+(r.ciDays?'　澆水 '+r.ciDays+' 天':'')+'</div><div class="row"><button class="btn ol sm" onclick="resetPin(\''+id+'\')">重設家門鑰匙</button><button class="btn red sm" onclick="delRes(\''+id+'\')">移除這位居民</button></div></div>'}).join('')}
+ if(t==='stat')return statView();
  if(t==='sum'){var open=D.posts.filter(function(p){return p.status==='open'}).length,done=D.posts.filter(function(p){return p.status==='done'}).length;
   return'<div class="sum"><div><b>'+Object.keys(D.res).length+'</b>居民</div><div><b>'+D.lamps+'</b>亮了的燈</div><div><b>'+open+'</b>進行中</div><div><b>'+done+'</b>已完成</div><div><b>'+D.thanks.length+'</b>感謝卡</div><div><b>'+D.photos.length+'</b>照片</div></div>'+
   '<h2>💌 最近的感謝卡</h2>'+(D.thanks.slice(0,10).map(function(x){return'<div class="card"><b>'+esc(x.fromName||nm(x.from))+'</b> 謝謝 <b>'+esc(x.toName||nm(x.to))+'</b>：'+esc(x.text)+'<div class="meta">'+when(x.ts)+'</div></div>'}).join('')||'<p class="empty">還沒有</p>')}
  return h;
+}
+/* ---------- 數據報告 ---------- */
+function wkStart(ts){var d=new Date(ts);d.setHours(0,0,0,0);var day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getTime()}
+function bar(rows,cls){var mx=Math.max.apply(null,rows.map(function(r){return r[1]}).concat([1]));return rows.map(function(r){return'<div class="br"><i title="'+esc(r[0])+'">'+esc(r[0])+'</i><u><s class="'+(cls||'')+'" style="width:'+Math.round(r[1]/mx*100)+'%"></s></u><em>'+r[1]+'</em></div>'}).join('')}
+function tally(list){var m={};list.forEach(function(x){(x||[]).forEach(function(k){if(k)m[k]=(m[k]||0)+1})});return Object.keys(m).map(function(k){return[k,m[k]]}).sort(function(a,b){return b[1]-a[1]})}
+function statData(){
+ var R=Object.keys(D.res).map(function(k){return D.res[k]}),P=D.posts,now=Date.now(),W=8,w0=wkStart(now)-(W-1)*7*864e5;
+ var done=P.filter(function(p){return p.status==='done'}),withResp=P.filter(function(p){return (p.resp||[]).length});
+ var firstResp=[],toDone=[];
+ P.forEach(function(p){var rs=(p.resp||[]).map(function(x){return x.ts}).filter(Boolean).sort();if(rs.length&&p.ts)firstResp.push(rs[0]-p.ts);if(p.doneTs&&p.ts)toDone.push(p.doneTs-p.ts)});
+ var avg=function(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null};
+ var wk=[];for(var i=0;i<W;i++)wk.push({t:w0+i*7*864e5,res:0,post:0,done:0});
+ function put(ts,key){if(!ts||ts<w0)return;var i=Math.floor((ts-w0)/(7*864e5));if(i>=0&&i<W)wk[i][key]++}
+ R.forEach(function(r){put(r.ts,'res')});P.forEach(function(p){put(p.ts,'post');if(p.doneTs)put(p.doneTs,'done')});
+ var active={};P.forEach(function(p){if(p.ts>now-30*864e5)active[p.rid]=1;(p.resp||[]).forEach(function(x){if(x.ts>now-30*864e5)active[x.rid]=1})});D.thanks.forEach(function(x){if(x.ts>now-30*864e5){active[x.from]=1}});
+ var never={};R.forEach(function(r){never[r.id]=1});P.forEach(function(p){delete never[p.rid];(p.resp||[]).forEach(function(x){delete never[x.rid]})});
+ return{R:R,P:P,done:done,withResp:withResp,firstResp:avg(firstResp),toDone:avg(toDone),wk:wk,active:Object.keys(active).filter(function(k){return D.res[k]}).length,idle:Object.keys(never).length,
+  give:tally(R.map(function(r){return r.skills})),want:tally(R.map(function(r){return r.wants})),needT:tally(P.filter(function(p){return p.kind!=='offer'}).map(function(p){return[p.text]}))}
+}
+function dur(ms){if(ms==null)return'—';var h=ms/36e5;return h<1?Math.round(ms/6e4)+' 分鐘':h<48?(Math.round(h*10)/10)+' 小時':(Math.round(h/24*10)/10)+' 天'}
+function statView(){
+ var d=statData(),n=d.R.length,rate=d.P.length?Math.round(d.done.length/d.P.length*100):0,ans=d.P.length?Math.round(d.withResp.length/d.P.length*100):0;
+ var mx=Math.max.apply(null,d.wk.map(function(w){return Math.max(w.res,w.post,w.done)}).concat([1]));
+ var h='<div class="noprint row" style="margin:0 0 6px"><button class="btn sm" onclick="window.print()">🖨 列印／存成 PDF</button><button class="btn ol sm" onclick="statCsv()">⬇ 下載 CSV</button></div>'+
+ '<h2 style="margin:6px 0">📊 巷伴數據報告 <small class="meta">'+new Date().getFullYear()+'/'+(new Date().getMonth()+1)+'/'+new Date().getDate()+' 產生</small></h2>'+
+ '<div class="kpi"><div><b>'+n+'</b><span>居民</span></div><div><b>'+d.active+'</b><span>近 30 天活躍居民（'+(n?Math.round(d.active/n*100):0)+'%）</span></div><div><b>'+D.lamps+'</b><span>亮了的路燈</span></div><div><b>'+d.done.length+'</b><span>完成的互助</span></div>'+
+ '<div><b>'+ans+'%</b><span>求助／幫忙有人回應</span></div><div><b>'+rate+'%</b><span>互助完成率</span></div><div><b>'+dur(d.firstResp)+'</b><span>平均多久有人回應</span></div><div><b>'+dur(d.toDone)+'</b><span>平均多久完成</span></div></div>'+
+ '<div class="bars"><h3>每週動態（最近 8 週）</h3><div class="wk">'+d.wk.map(function(w){var dt=new Date(w.t);return'<div><div class="col"><s style="height:'+Math.round(w.res/mx*100)+'%" title="新居民 '+w.res+'"></s><s class="b" style="height:'+Math.round(w.post/mx*100)+'%" title="發佈 '+w.post+'"></s><s class="c" style="height:'+Math.round(w.done/mx*100)+'%" title="完成 '+w.done+'"></s></div>'+(dt.getMonth()+1)+'/'+dt.getDate()+'</div>'}).join('')+'</div><div class="lg"><span style="background:#3FA766"></span>新居民<span style="background:#F2B35E"></span>新發佈<span style="background:#5B8DD6"></span>完成</div></div>'+
+ '<div class="bars"><h3>居民「會的事」（可以幫忙的人多）</h3>'+(d.give.length?bar(d.give.slice(0,8)):'<p class="meta">還沒有資料</p>')+'</div>'+
+ '<div class="bars"><h3>居民「想學／想請人幫忙」（需求多）</h3>'+(d.want.length?bar(d.want.slice(0,8),'b'):'<p class="meta">還沒有資料</p>')+'</div>'+
+ '<div class="bars"><h3>供需落差：想學的人多、會的人少</h3>'+(function(){var g={};d.give.forEach(function(x){g[x[0]]=x[1]});var rows=d.want.map(function(x){return[x[0],x[1]-(g[x[0]]||0)]}).filter(function(x){return x[1]>0}).slice(0,6);return rows.length?bar(rows,'b')+'<p class="lg">數字＝想學的人數 − 會的人數。這些是最需要再招募志工或講師的項目。</p>':'<p class="meta">目前供給夠用，或資料還不足。</p>'})()+'</div>'+
+ '<div class="bars"><h3>互動量</h3>'+bar([['公佈欄',D.posts.length],['感謝卡',D.thanks.length],['相簿照片',D.photos.length],['解憂明信片',D.cards.length],['秘招分享',D.tips.length],['串門子留言',D.msgs.length]])+'</div>'+
+ '<p class="meta">註：完成率＝已完成 ÷ 全部公佈欄；「活躍」＝近 30 天有發佈、回應或寄感謝卡。還沒發過任何事的居民有 '+d.idle+' 位，可以請據點同仁主動關心。</p>';
+ return h;
+}
+function statCsv(){
+ var d=statData(),rows=[['項目','數值'],['居民',d.R.length],['近30天活躍',d.active],['亮燈',D.lamps],['完成互助',d.done.length],['公佈欄總數',d.P.length],['有人回應的公佈欄',d.withResp.length],['平均首次回應(小時)',d.firstResp==null?'':(d.firstResp/36e5).toFixed(1)],['平均完成(小時)',d.toDone==null?'':(d.toDone/36e5).toFixed(1)],['感謝卡',D.thanks.length],['照片',D.photos.length],[],['每週','新居民','新發佈','完成']];
+ d.wk.forEach(function(w){var t=new Date(w.t);rows.push([(t.getMonth()+1)+'/'+t.getDate(),w.res,w.post,w.done])});
+ rows.push([],['會的事','人數']);d.give.forEach(function(x){rows.push(x)});rows.push([],['想學的事','人數']);d.want.forEach(function(x){rows.push(x)});
+ var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='巷伴數據_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();
 }
 /* ---------- 動作 ---------- */
 function ask(t){return confirm(t)}
