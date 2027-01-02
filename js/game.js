@@ -1249,7 +1249,7 @@ function chime(kind){if(!S.sound)return;var seq=kind==='win'?[523,659,784,1047]:
 
 /* ---------- 視窗 ---------- */
 var modalOpen=false;
-function modal(html){$('#mbox').innerHTML=html+'<button class="mx" aria-label="關閉" onclick="closeModal()">✕</button>';$('#modal').hidden=false;modalOpen=true;G.busy=true;$('#mbox').focus()}
+function modal(html){$('#mbox').innerHTML='<button class="mx" aria-label="關閉" onclick="closeModal()">✕</button>'+html;$('#modal').hidden=false;modalOpen=true;G.busy=true;$('#mbox').focus()}
 var MODAL_CB=null;
 function closeModal(){if(NOCLOSE)return;$('#modal').hidden=true;modalOpen=false;if(!DL)G.busy=false;if(MODAL_CB){var f=MODAL_CB;MODAL_CB=null;f()}}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modalOpen)closeModal()});

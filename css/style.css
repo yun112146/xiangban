@@ -719,3 +719,8 @@ body.avWait .meP{visibility:hidden}
 .micb{display:inline-flex;align-items:center;gap:4px;margin:6px 0 2px;padding:8px 14px;min-height:44px;border:2px solid #CFE5D7;background:#fff;color:#1F5A3A;border-radius:22px;font:600 16px/1 'Noto Sans TC',sans-serif;cursor:pointer}
 .micb.rec{background:#E5484D;border-color:#E5484D;color:#fff;animation:micp 1s infinite}
 @keyframes micp{50%{opacity:.7}}
+
+/* iPhone Safari：視窗不超出可視範圍，✕ 捲動時黏在上方 */
+.modal{height:100vh;height:100dvh}
+#mbox{max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#mbox>.mx{position:sticky!important;top:2px!important;right:auto!important;float:none;margin:-8px -6px -36px auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;z-index:5}
