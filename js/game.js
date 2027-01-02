@@ -436,10 +436,10 @@ function loadProgress(){
  if(!dbOn())return Promise.resolve(local);
  return DBX.db.doc('data/users/'+DBX.uid+'/progress').get().then(function(s){return s.exists?s.data():local}).catch(function(){return local});
 }
-function progressData(){return{v:1,xp:S.xp,stamps:S.stamps,stampIcons:S.stampIcons,done:S.done,tips:S.tips,meCard:S.meCard,intent:S.intent,fs:S.fs,visited:S.visited,introSeen:S.introSeen}}
+function progressData(){return{v:1,tipBook:S.tipBook||[],xp:S.xp,stamps:S.stamps,stampIcons:S.stampIcons,done:S.done,tips:S.tips,meCard:S.meCard,intent:S.intent,fs:S.fs,visited:S.visited,introSeen:S.introSeen}}
 function applyProgress(p){
  if(!p)return;
- ['xp','stamps','stampIcons','done','tips','meCard','intent','fs','visited','introSeen'].forEach(function(k){if(p[k]!==undefined&&p[k]!==null)S[k]=p[k]});
+ ['xp','tipBook','stamps','stampIcons','done','tips','meCard','intent','fs','visited','introSeen'].forEach(function(k){if(p[k]!==undefined&&p[k]!==null)S[k]=p[k]});
  setFS(S.fs||0);updateHUD();refreshMarks();refreshBoard();refreshPavilion();
 }
 function scheduleSave(){if(!S.reg||!DBX.loaded)return;clearTimeout(DBX.saveT);DBX.saveT=setTimeout(saveProgress,2500)}

@@ -715,3 +715,7 @@ body.avWait .meP{visibility:hidden}
 
 /* 自己的家：門牌加綠框，不再放小房子圖示 */
 .mineSign .hplate{border-color:#3FA766!important;box-shadow:0 0 0 2px #fff,0 0 0 4px #3FA766,0 2px 6px rgba(0,0,0,.2)!important}
+
+.micb{display:inline-flex;align-items:center;gap:4px;margin:6px 0 2px;padding:8px 14px;min-height:44px;border:2px solid #CFE5D7;background:#fff;color:#1F5A3A;border-radius:22px;font:600 16px/1 'Noto Sans TC',sans-serif;cursor:pointer}
+.micb.rec{background:#E5484D;border-color:#E5484D;color:#fff;animation:micp 1s infinite}
+@keyframes micp{50%{opacity:.7}}

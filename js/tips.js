@@ -15,9 +15,16 @@ function tpLoad(){
  if(tpCloud())return apiCall('tip_list',{}).then(function(j){return j.items||[]});
  var me=myId();return Promise.resolve(tpLocalGet().map(function(t){t.mine=true;t.liked=(t.likes||[]).indexOf(me)>=0;t.nl=(t.likes||[]).length;return t}));
 }
+function bookGet(){if(!Array.isArray(S.tipBook))S.tipBook=[];return S.tipBook}
+function bookHas(id){return bookGet().some(function(x){return x.id===id})}
+function bookSet(t,on){
+ var b=bookGet().filter(function(x){return x.id!==t.id});
+ if(on)b.unshift({id:t.id,cat:t.cat,title:t.title,text:t.text,name:t.name||'里長伯精選',ts:t.ts||0,seed:!!t.seed});
+ S.tipBook=b.slice(0,60);if(typeof saveProgress==='function')saveProgress();
+}
 function tpAll(){
  var mine=(TP.list||[]).slice().sort(function(a,b){return b.ts-a.ts});
- return mine.concat(TIPSEED.map(function(s){var o=Object.assign({},s);o.nl=o.nl||0;o.cm=o.cm||[];return o}));
+ return mine.concat(TIPSEED.map(function(s){var o=Object.assign({},s);o.nl=o.nl||0;o.cm=o.cm||[];o.liked=bookHas(o.id);return o}));
 }
 function tpAgo(ts){return ts?wbAgoSafe(ts):'里長伯精選'}
 function wbAgoSafe(ts){var m=Math.max(0,Math.round((Date.now()-ts)/60000));if(m<2)return'剛剛';if(m<60)return m+' 分鐘前';var h=Math.round(m/60);if(h<24)return h+' 小時前';return Math.round(h/24)+' 天前'}
@@ -29,20 +36,23 @@ function openTips(){
 function tipsRender(){
  if(TP.open){tipDetail();return}
  var h='<div class="mh"><span class="ic">🤫</span><div><h3>秘招分享</h3><small>把你的小撇步寫下來，讓鄰居也學到</small></div></div>';
- h+='<div class="tabs"><button type="button" class="'+(TP.cat==='all'?'on':'')+'" onclick="TP.cat=\'all\';tipsRender()">全部</button>'+TIPCATS.map(function(c){return'<button type="button" class="'+(TP.cat===c[0]?'on':'')+'" onclick="TP.cat=\''+c[0]+'\';tipsRender()">'+c[2]+'</button>'}).join('')+'</div>';
- var L=tpAll().filter(function(t){return TP.cat==='all'||t.cat===TP.cat});
+ h+='<div class="tabs"><button type="button" class="'+(TP.cat==='all'?'on':'')+'" onclick="TP.cat=\'all\';tipsRender()">全部</button><button type="button" class="'+(TP.cat==='book'?'on':'')+'" onclick="TP.cat=\'book\';tipsRender()">📒 我的秘招本'+(bookGet().length?'（'+bookGet().length+'）':'')+'</button>'+TIPCATS.map(function(c){return'<button type="button" class="'+(TP.cat===c[0]?'on':'')+'" onclick="TP.cat=\''+c[0]+'\';tipsRender()">'+c[2]+'</button>'}).join('')+'</div>';
+ var L;
+ if(TP.cat==='book'){var all=tpAll(),seen={};L=bookGet().map(function(b){seen[b.id]=1;return tipFind(b.id)}).filter(Boolean)}
+ else L=tpAll().filter(function(t){return TP.cat==='all'||t.cat===TP.cat});
  h+=L.length?L.map(function(t){var c=tpCat(t.cat);
-  return'<button type="button" class="tipc" onclick="tipOpen(\''+t.id+'\')"><span class="tag">'+c[1]+' '+c[2]+'</span><b>'+esc(t.title)+'</b><span class="tp">'+esc(t.text.slice(0,42))+(t.text.length>42?'…':'')+'</span><small>'+esc(t.name||'鄰居')+'・'+tpAgo(t.ts)+'　👍 '+(t.nl||0)+'　💬 '+((t.cm||[]).length)+'</small></button>'}).join(''):'<div class="card"><p>這個分類還沒有秘招。你可以當第一個寫的人。</p></div>';
+  return'<button type="button" class="tipc" onclick="tipOpen(\''+t.id+'\')"><span class="tag">'+c[1]+' '+c[2]+'</span><b>'+esc(t.title)+'</b><span class="tp">'+esc(t.text.slice(0,42))+(t.text.length>42?'…':'')+'</span><small>'+esc(t.name||'鄰居')+'・'+tpAgo(t.ts)+'　👍 '+(t.nl||0)+'　💬 '+((t.cm||[]).length)+'</small></button>'}).join(''):(TP.cat==='book'?'<div class="card"><p>秘招本還是空的。看到好用的秘招，按「👍 學到了」，就會收進來，想用的時候再翻出來看。</p></div>':'<div class="card"><p>這個分類還沒有秘招。你可以當第一個寫的人。</p></div>');
  h+='<div class="mf big"><button type="button" class="btn" onclick="tipWrite()">✍️ 寫一則秘招</button></div>';
  modal(h);
 }
-function tipFind(id){var l=tpAll();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null}
+function tipFind(id){var l=tpAll();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];var b=bookGet().filter(function(x){return x.id===id})[0];return b?Object.assign({gone:true,nl:0,cm:[],liked:true},b):null}
 function tipOpen(id){TP.open=id;tipsRender()}
 function tipDetail(){
  var t=tipFind(TP.open);if(!t){TP.open=null;tipsRender();return}
  var c=tpCat(t.cat),h='<button type="button" class="back" onclick="TP.open=null;tipsRender()">‹ 回列表</button>';
  h+='<span class="tag">'+c[1]+' '+c[2]+'</span><h3 class="tph">'+esc(t.title)+'</h3><p class="mp">'+esc(t.name||'鄰居')+'・'+tpAgo(t.ts)+'</p><div class="tpt">'+esc(t.text).replace(/\n/g,'<br>')+'</div>';
- h+='<div class="mf" style="justify-content:flex-start"><button type="button" class="btn '+(t.liked?'':'ol')+'" onclick="tipLike(\''+t.id+'\')">'+(t.liked?'👍 已學到':'👍 學到了')+'　'+(t.nl||0)+'</button>'+(t.mine&&!t.seed?'<button type="button" class="btn ol" onclick="tipDel(\''+t.id+'\')">刪除這則</button>':'')+'</div>';
+ if(t.gone){h+='<p class="mp">這則已經被作者收回了，但還留在你的秘招本裡。</p><div class="mf" style="justify-content:flex-start"><button type="button" class="btn ol" onclick="tipLike(\''+t.id+'\')">移出秘招本</button></div>';modal(h);return}
+ h+='<div class="mf" style="justify-content:flex-start"><button type="button" class="btn '+(t.liked?'':'ol')+'" onclick="tipLike(\''+t.id+'\')">'+(t.liked?'✅ 已收進秘招本':'👍 學到了')+'　'+(t.nl||0)+'</button>'+(t.mine&&!t.seed?'<button type="button" class="btn ol" onclick="tipDel(\''+t.id+'\')">刪除這則</button>':'')+'</div>';
  h+='<label>留言</label>'+((t.cm||[]).length?(t.cm).map(function(m){return'<div class="vmi"><b>'+esc(m.name||'鄰居')+'</b>：'+esc(m.text)+'</div>'}).join(''):'<p class="mp">還沒有人留言。</p>');
  if(!t.seed)h+='<input id="tpCm" maxlength="60" placeholder="寫一句：我試過，真的有用！" onkeydown="if(event.key===\'Enter\')tipComment(\''+t.id+'\')"><div class="mf"><button type="button" class="btn sm" onclick="tipComment(\''+t.id+'\')">送出留言</button></div>';
  else h+='<p class="mp">這是示範的秘招。寫下你自己的，就能收到鄰居的「學到了」和留言。</p>';
@@ -51,7 +61,11 @@ function tipDetail(){
 function tipReload(keepOpen){return tpLoad().then(function(l){TP.list=l;if(!keepOpen)TP.open=null;tipsRender()})}
 function tipLike(id){
  var t=tipFind(id);if(!t)return;
- if(t.seed){t.liked=!t.liked;toast('這是示範秘招，寫下你自己的，才會被記錄');return}
+ var willOn=!bookHas(id);
+ if(t.gone){bookSet(t,false);toast('已移出秘招本');TP.open=null;tipsRender();return}
+ if(t.seed){bookSet(t,willOn);toast(willOn?'📒 收進你的秘招本了':'已移出秘招本');tipDetail();return}
+ bookSet(t,willOn);toast(willOn?'📒 收進你的秘招本了（在秘招分享最上面的「我的秘招本」）':'已移出秘招本');
+ if(!!t.liked===willOn){tipReload(true);return}
  if(tpCloud()){apiCall('tip_like',{id:id}).then(function(){return tipReload(true)}).catch(function(e){if(!webAuthFail(e))toast('沒成功，請再試一次')});return}
  var a=tpLocalGet(),me=myId();a.forEach(function(x){if(x.id===id){x.likes=x.likes||[];var i=x.likes.indexOf(me);if(i>=0)x.likes.splice(i,1);else x.likes.push(me)}});tpLocalSet(a);tipReload(true);
 }
