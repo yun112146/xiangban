@@ -1,6 +1,7 @@
 /* 語音輸入：所有「寫字」的欄位旁邊加一顆 🎤，按一下用說的 */
 (function(){
- var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ var STANDALONE=(window.navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
  var rec=null,cur=null,btn=null;
  function skip(el){
   var ty=(el.getAttribute('type')||'text').toLowerCase();
@@ -13,16 +14,18 @@
  function stop(){try{rec&&rec.stop()}catch(e){}}
  function reset(){if(btn){btn.classList.remove('rec');btn.textContent='🎤 用說的'}cur=null;btn=null;rec=null}
  function start(el,b){
+  if(!SR){toast('這個瀏覽器不能用這顆鈕。請點鍵盤右下角的 🎤 來聽寫');return}
+  if(STANDALONE){toast('從主畫面開啟的版本不能用語音。請改用 Safari 開啟，或點鍵盤上的 🎤');return}
   if(cur===el){stop();return}
   stop();
   cur=el;btn=b;var r=new SR();rec=r;r.lang='zh-TW';r.interimResults=true;r.continuous=false;
-  var base=el.value,ml=+el.getAttribute('maxlength')||999;
+  var got=false,errd=false,base=el.value,ml=+el.getAttribute('maxlength')||999;
   if(base&&!/[\s，。！？、]$/.test(base))base+='，';
   b.classList.add('rec');b.textContent='🎙 請說話…（說完點一下）';
-  r.onresult=function(e){var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;el.value=(base+s).slice(0,ml);el.dispatchEvent(new Event('input',{bubbles:true}))};
-  r.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('要允許使用麥克風，才能用說的');else if(e.error==='no-speech')toast('沒有聽到聲音，再按一次試試');else if(e.error!=='aborted')toast('語音沒成功，請再試一次或用打字')};
-  r.onend=function(){reset()};
-  try{r.start()}catch(e){reset()}
+  r.onstart=function(){b.dataset.on='1'};r.onresult=function(e){got=true;var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;el.value=(base+s).slice(0,ml);el.dispatchEvent(new Event('input',{bubbles:true}))};
+  r.onerror=function(e){errd=true;if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('要允許使用麥克風，才能用說的');else if(e.error==='no-speech')toast('沒有聽到聲音，再按一次試試');else if(e.error!=='aborted')toast('語音沒成功（'+e.error+'）。可以點鍵盤上的 🎤 聽寫')};
+  r.onend=function(){if(!got&&!errd)toast(b.dataset.on?'沒聽到聲音，再按一次試試':'語音沒有啟動。請點鍵盤右下角的 🎤 聽寫');reset()};
+  try{r.start()}catch(e){toast('語音沒有啟動（'+(e.name||'error')+'）。請點鍵盤上的 🎤');reset()}
  }
  function attach(){
   var box=document.getElementById('mbox');if(!box)return;
