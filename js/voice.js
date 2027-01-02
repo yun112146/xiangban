@@ -23,7 +23,7 @@
   if(base&&!/[\s，。！？、]$/.test(base))base+='，';
   b.classList.add('rec');b.textContent='🎙 請說話…（說完點一下）';
   r.onstart=function(){b.dataset.on='1'};r.onresult=function(e){got=true;var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;el.value=(base+s).slice(0,ml);el.dispatchEvent(new Event('input',{bubbles:true}))};
-  r.onerror=function(e){errd=true;setTimeout(reset,0);if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('要允許使用麥克風，才能用說的');else if(e.error==='no-speech')toast('沒有聽到聲音，再按一次試試');else if(e.error!=='aborted')toast('語音沒成功（'+e.error+'）。可以點鍵盤上的 🎤 聽寫')};
+  r.onerror=function(e){errd=true;setTimeout(reset,0);if(e.error==='service-not-allowed')toast('手機的 Siri／聽寫沒開，語音用不了（service-not-allowed）');else if(e.error==='not-allowed')toast('麥克風或語音辨識被擋住了（not-allowed）');else if(e.error==='no-speech')toast('沒有聽到聲音，再按一次試試');else if(e.error!=='aborted')toast('語音沒成功（'+e.error+'）。可以點鍵盤上的 🎤 聽寫')};
   r.onend=function(){if(!got&&!errd)toast(b.dataset.on?'沒聽到聲音，再按一次試試':'語音沒有啟動。請點鍵盤右下角的 🎤 聽寫');reset()};
   try{r.start()}catch(e){toast('語音沒有啟動（'+(e.name||'error')+'）。請點鍵盤上的 🎤');reset()}
  }
