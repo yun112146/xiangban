@@ -1701,7 +1701,7 @@ var AV_SHIRT=[['#ee8b93','粉'],['#f4c95e','黃'],['#7fc4b0','青綠'],['#8ab4e8
 /* 角色圖庫：黏土風格的圖，每張都有對應的 _mask.png（膚色、髮色、衣服的區域）。新增角色：加一行，並放 assets/xxx.webp 與 xxx_mask.png */
 var AVS=[['xiaoqi','紅棕短髮'],['boss','圓眼鏡藍毛衣'],['aunt','捲髮粉外套'],['gpa','白髮拄拐杖'],['grandma','白髮盤髮圍裙'],['mayor','草帽黑背心']];
 /* 換色引擎：在 Lab 色彩空間裡，把遮罩區域的顏色換成新顏色，保留原本的明暗與質感 */
-var RC={},AVCACHE={};
+var RC={},AVCACHE={},SKINDEV=.5,SKINCLOSE=6;
 var LAB=(function(){var lin=new Float32Array(256);for(var i=0;i<256;i++){var c=i/255;lin[i]=c>.04045?Math.pow((c+.055)/1.055,2.4):c/12.92}
  function f(t){return t>.008856?Math.cbrt(t):7.787*t+16/116}
  function g(t){var t3=t*t*t;return t3>.008856?t3:(t-16/116)/7.787}
@@ -1709,11 +1709,20 @@ var LAB=(function(){var lin=new Float32Array(256);for(var i=0;i<256;i++){var c=i
  return{lab:function(r,gg,b,o){var R=lin[r],G=lin[gg],B=lin[b];var x=(R*.4124+G*.3576+B*.1805)/.95047,y=R*.2126+G*.7152+B*.0722,z=(R*.0193+G*.1192+B*.9505)/1.08883;var fx=f(x),fy=f(y),fz=f(z);o[0]=116*fy-16;o[1]=500*(fx-fy);o[2]=200*(fy-fz)},
   rgb:function(L,a,b,o){var fy=(L+16)/116,fx=fy+a/500,fz=fy-b/200;var x=g(fx)*.95047,y=g(fy),z=g(fz)*1.08883;o[0]=e(3.2406*x-1.5372*y-.4986*z);o[1]=e(-.9689*x+1.8758*y+.0415*z);o[2]=e(.0557*x-.204*y+1.057*z)}}})();
 function hexLab(h){var o=[0,0,0];LAB.lab(parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16),o);return o}
+/* 皮膚遮罩的小破洞補起來（下巴、耳朵邊沒被蓋到的粉紅小斑）：先膨脹再收縮 */
+function closeMask(d,w,h,ch,r,px){
+ if(!r)return;var N=w*h,a=new Uint8Array(N),b=new Uint8Array(N),i,x,y,k;
+ for(i=0;i<N;i++)a[i]=d[i*4+ch];
+ function pass(src,dst,horiz,max){for(y=0;y<h;y++)for(x=0;x<w;x++){var m=max?0:255;for(k=-r;k<=r;k++){var xx=horiz?x+k:x,yy=horiz?y:y+k;if(xx<0||yy<0||xx>=w||yy>=h)continue;var v=src[yy*w+xx];if(max?v>m:v<m)m=v}dst[y*w+x]=m}}
+ pass(a,b,true,true);pass(b,a,false,true);   /* 膨脹 */
+ pass(a,b,true,false);pass(b,a,false,false); /* 收縮 */
+ for(i=0;i<N;i++){if(d[i*4+3]>=8&&a[i]>d[i*4+ch]&&(!px||px[i*4+2]>=85))d[i*4+ch]=a[i]}
+}
 function loadRC(id){
  var m=IMG[id];if(!m||RC[id])return;var o=RC[id]={ready:false},a=new Image(),b=new Image(),n=0;
  function go(){if(++n<2)return;
   try{var w=a.naturalWidth,h=a.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d',{willReadFrequently:true});
-   x.drawImage(a,0,0);o.px=x.getImageData(0,0,w,h);x.clearRect(0,0,w,h);x.drawImage(b,0,0,w,h);o.mk=x.getImageData(0,0,w,h);o.w=w;o.h=h;
+   x.drawImage(a,0,0);o.px=x.getImageData(0,0,w,h);x.clearRect(0,0,w,h);x.drawImage(b,0,0,w,h);o.mk=x.getImageData(0,0,w,h);o.w=w;o.h=h;closeMask(o.mk.data,w,h,0,SKINCLOSE,o.px.data);
    var N=w*h,lab=new Float32Array(N*3),t=[0,0,0],d=o.px.data,k=o.mk.data,sum=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];
    for(var i=0;i<N;i++){if(d[i*4+3]<8)continue;LAB.lab(d[i*4],d[i*4+1],d[i*4+2],t);lab[i*3]=t[0];lab[i*3+1]=t[1];lab[i*3+2]=t[2];
     for(var ch=0;ch<3;ch++){var wt=k[i*4+ch]/255;if(wt>.003){var s=sum[ch];s[0]+=wt;s[1]+=wt*t[0];s[2]+=wt*t[1];s[3]+=wt*t[2]}}}
@@ -1728,9 +1737,9 @@ function recolorAv(id,tg){
  var T=[tg.skin?hexLab(tg.skin):null,tg.hair?hexLab(tg.hair):null,tg.shirt?hexLab(tg.shirt):null],rgb=[0,0,0];
  for(var i=0;i<N;i++){var al=d[i*4+3];od[i*4+3]=al;if(al<8){continue}
   var L=o.lab[i*3],A=o.lab[i*3+1],B=o.lab[i*3+2],rL=L,rA=A,rB=B;
-  for(var ch=0;ch<3;ch++){var t=T[ch],rf=o.ref[ch];if(!t||!rf)continue;var wt=k[i*4+ch]/255;if(wt<.003)continue;
+  for(var ch=0;ch<3;ch++){var t=T[ch],rf=o.ref[ch];if(!t||!rf)continue;var wt=k[i*4+ch]/255;if(wt<.003)continue;if(ch===0){wt*=2;if(wt>1)wt=1}
    var q=L/Math.max(rf[0],8);q=q<.5?.5:q>1.25?1.25:q;var nL=t[0]*q;nL=nL<0?0:nL>100?100:nL;
-   rL=rL*(1-wt)+nL*wt;rA=rA*(1-wt)+(A-rf[1]+t[1])*wt;rB=rB*(1-wt)+(B-rf[2]+t[2])*wt}
+   rL=rL*(1-wt)+nL*wt;var sc=ch===0?SKINDEV:1;rA=rA*(1-wt)+(t[1]+(A-rf[1])*sc)*wt;rB=rB*(1-wt)+(t[2]+(B-rf[2])*sc)*wt}
   LAB.rgb(rL,rA,rB,rgb);od[i*4]=rgb[0];od[i*4+1]=rgb[1];od[i*4+2]=rgb[2]}
  x.putImageData(out,0,0);return AVCACHE[key]=c.toDataURL('image/png');
 }
