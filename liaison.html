@@ -110,7 +110,7 @@ function pending(){return D.posts.filter(function(p){return p.status==='open'&&(
 function waiting(){return D.posts.filter(function(p){return p.status==='open'&&!(p.resp||[]).length})}
 function reported(){return D.photos.filter(function(p){return (p.reports|0)>0})}
 function render(){
- var tabs=[['todo','待處理',pending().length],['wait','等人回應',0],['done','已完成',0],['rep','被檢舉',reported().length],['content','內容管理',0],['res','居民',0],['sum','總覽',0],['stat','數據報告',0]];
+ var tabs=[['todo','待處理',pending().length],['wait','等人回應',0],['done','已完成',0],['rep','被檢舉',reported().length],['content','內容管理',0],['res','居民',0],['sum','總覽',0],['stat','數據報告',0],['data','資料與備份',0]];
  var h='<header><h1>🏮 牽線人工作台<small>只有牽線人看得到這一頁</small></h1><button class="btn ol sm" onclick="load()">重新整理</button><button class="btn ol sm" onclick="logout()">登出</button></header><nav>'+
   tabs.map(function(t){return'<button class="'+(D.tab===t[0]?'on':'')+'" onclick="D.tab=\''+t[0]+'\';render()">'+t[1]+(t[2]?'<b>'+t[2]+'</b>':'')+'</button>'}).join('')+'</nav><main>'+view()+'</main>';
  A.innerHTML=h;
@@ -143,6 +143,7 @@ function view(){
  if(t==='res'){var ids=Object.keys(D.res).sort(function(a,b){return (D.res[a].ts||0)-(D.res[b].ts||0)});
   return '<p class="meta">共 '+ids.length+' 位居民。「重設家門鑰匙」會產生新的 4 位數，請當面或電話告訴本人。</p>'+ids.map(function(id){var r=D.res[id];return'<div class="card"><h3>'+esc(r.name||'（無名）')+'　<span class="meta">'+esc(r.job||'')+'</span></h3><div class="meta">會：'+esc((r.skills||[]).join('、')||'—')+'　想學：'+esc((r.wants||[]).join('、')||'—')+'</div><div class="meta">方便時段：'+esc(r.time||'—')+'　加入 '+when(r.ts)+(r.ciDays?'　澆水 '+r.ciDays+' 天':'')+'</div><div class="row"><button class="btn ol sm" onclick="resetPin(\''+id+'\')">重設家門鑰匙</button><button class="btn red sm" onclick="delRes(\''+id+'\')">移除這位居民</button></div></div>'}).join('')}
  if(t==='stat')return statView();
+ if(t==='data')return dataView();
  if(t==='sum'){var open=D.posts.filter(function(p){return p.status==='open'}).length,done=D.posts.filter(function(p){return p.status==='done'}).length;
   return'<div class="sum"><div><b>'+Object.keys(D.res).length+'</b>居民</div><div><b>'+D.lamps+'</b>亮了的燈</div><div><b>'+open+'</b>進行中</div><div><b>'+done+'</b>已完成</div><div><b>'+D.thanks.length+'</b>感謝卡</div><div><b>'+D.photos.length+'</b>照片</div></div>'+
   '<h2>💌 最近的感謝卡</h2>'+(D.thanks.slice(0,10).map(function(x){return'<div class="card"><b>'+esc(x.fromName||nm(x.from))+'</b> 謝謝 <b>'+esc(x.toName||nm(x.to))+'</b>：'+esc(x.text)+'<div class="meta">'+when(x.ts)+'</div></div>'}).join('')||'<p class="empty">還沒有</p>')}
@@ -188,6 +189,30 @@ function statCsv(){
  rows.push([],['會的事','人數']);d.give.forEach(function(x){rows.push(x)});rows.push([],['想學的事','人數']);d.want.forEach(function(x){rows.push(x)});
  var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='巷伴數據_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();
+}
+/* ---------- 資料與備份 ---------- */
+var BK={cols:['residents','posts','cards','tips','thanks','msgs','wishes','photos','photoimg','postcards','progress','stats'],n:null};
+function dataView(){
+ var h='<p class="meta">Firebase 免費方案（Spark）有用量上限：每天讀 5 萬次、寫 2 萬次，總共存 1 GB。這裡讓你看目前用了多少，也可以把全部資料備份到自己的電腦。</p>'+
+  '<div class="row" style="margin:0 0 8px"><button class="btn" onclick="bkCount()">📦 計算目前的資料量</button><button class="btn ol" onclick="bkExport()">⬇ 備份全部資料（JSON）</button></div>';
+ if(BK.n)h+='<div class="bars"><h3>各類資料筆數與大小</h3>'+BK.n.map(function(r){return'<div class="br"><i title="'+r.c+'">'+r.label+'</i><u><s class="'+(r.kb>300?'b':'')+'" style="width:'+Math.min(100,Math.max(1,r.kb/BK.max*100))+'%"></s></u><em style="flex-basis:9em;font-weight:400;font-size:14px">'+r.n+' 筆・'+(r.kb>=1024?(r.kb/1024).toFixed(1)+' MB':Math.round(r.kb)+' KB')+'</em></div>'}).join('')+'<p class="lg">合計約 '+(BK.tot/1024).toFixed(1)+' MB，免費額度 1024 MB，已用 '+(BK.tot/1024/1024*100).toFixed(1)+'%。相片最占空間。</p></div>';
+ h+='<div class="card"><h3>📖 怎麼備份、多久備份一次</h3><div class="meta" style="font-size:16px">建議每個月、或辦活動前，按一次「備份全部資料」，把檔案存到自己的雲端硬碟。備份檔含居民資料，請勿公開或轉寄。<br>備份檔<b>不含</b>家門鑰匙（4 位數密碼的雜湊值）。如果要完整還原，請改在 Firebase → Firestore → 匯入／匯出（需升級為 Blaze）。</div></div>'+
+ '<div class="card"><h3>⚠️ 用量提醒</h3><div class="meta" style="font-size:16px">遊戲會定時更新資料，已調成每 2～3 分鐘一次，畫面在背景時會暫停。居民多了、同時上線的人多了，讀取次數會快速增加。<br>如果某天出現「quota exceeded」或大家同時讀不到資料，代表當天用量用完，隔天（台灣時間下午 3 點重置）會恢復。<br>要避免，可把 Firebase 升級為 Blaze（隨用隨付），並在「預算與警示」設 NT$100 的上限提醒；免費額度照舊，超過才會收費。</div></div>';
+ return h;
+}
+function bkLabel(c){return{residents:'居民',posts:'公佈欄',cards:'解憂明信片',tips:'秘招',thanks:'感謝卡',msgs:'留言',wishes:'許願',photos:'相簿縮圖',photoimg:'相簿大圖',postcards:'風景明信片',progress:'遊戲進度',stats:'統計'}[c]||c}
+function bkCount(){
+ toast('計算中…');var out=[];
+ Promise.all(BK.cols.map(function(c){return db.collection(c).limit(2000).get().then(function(q){var b=0;q.docs.forEach(function(d){b+=JSON.stringify(d.data()).length});return{c:c,label:bkLabel(c),n:q.docs.length,kb:b/1024}}).catch(function(){return{c:c,label:bkLabel(c),n:0,kb:0}})})).then(function(r){
+  BK.n=r.sort(function(a,b){return b.kb-a.kb});BK.max=Math.max.apply(null,r.map(function(x){return x.kb}).concat([1]));BK.tot=r.reduce(function(s,x){return s+x.kb},0);render();
+ });
+}
+function bkExport(){
+ if(!ask('要備份全部資料嗎？檔案含居民資料，請妥善保管。'))return;toast('備份中，請稍候…');var all={exportedAt:new Date().toISOString(),note:'不含 secrets（家門鑰匙）與 claims'};
+ Promise.all(BK.cols.map(function(c){return db.collection(c).limit(5000).get().then(function(q){all[c]=q.docs.map(function(d){var o=d.data();o._id=d.id;return o})}).catch(function(e){all[c]=[];all['_err_'+c]=e.code||'error'})})).then(function(){
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:'application/json'}));a.download='巷伴備份_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+  toast('✅ 備份完成，請看下載項目（共 '+BK.cols.reduce(function(s,c){return s+all[c].length},0)+' 筆）');
+ });
 }
 /* ---------- 動作 ---------- */
 function ask(t){return confirm(t)}

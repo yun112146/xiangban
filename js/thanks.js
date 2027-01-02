@@ -56,5 +56,5 @@ function thxHTML(rid){
   if(WB.thanksPending){var p=WB.thanksPending;WB.thanksPending=null;thxAsk(p);return}
   _wbr();
  };
- var t=setInterval(function(){if(thxOn()){clearInterval(t);thxPull();setInterval(function(){if(!document.hidden)thxPull()},40000)}},2500);
+ var t=setInterval(function(){if(thxOn()){clearInterval(t);thxPull();setInterval(function(){if(!document.hidden)thxPull()},150000)}},2500);
 })();

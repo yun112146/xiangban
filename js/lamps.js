@@ -21,7 +21,7 @@ function lampPull(){
  wbClose=function(id,remove){_wc(id,remove);if(!remove){setTimeout(lampPull,1800);setTimeout(lampPull,4500)}};
  var tries=0,t=setInterval(function(){
   tries++;
-  if(typeof wbOn==='function'&&wbOn()){clearInterval(t);lampPull();setInterval(function(){if(!document.hidden)lampPull()},30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)lampPull()})}
+  if(typeof wbOn==='function'&&wbOn()){clearInterval(t);lampPull();setInterval(function(){if(!document.hidden)lampPull()},120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)lampPull()})}
   else if(tries>60)clearInterval(t);
  },2000);
 })();

@@ -536,7 +536,7 @@ function webPoll(){
  return apiCall('residents',{},t).then(function(j){var m={};(j.items||[]).forEach(function(r){m[r.id]=r});DBX.residents=m;DBX.polled=true;renderResidents()}).catch(function(e){webAuthFail(e)});
 }
 function subscribeResidents(){
- if(WEB){if(DBX.sub)return;DBX.sub=true;webPoll();setTimeout(webNotify,4000);setInterval(function(){if(!document.hidden)webNotify()},60000);setInterval(function(){if(!document.hidden)webPoll()},25000);document.addEventListener('visibilitychange',function(){if(!document.hidden)webPoll()});return}
+ if(WEB){if(DBX.sub)return;DBX.sub=true;webPoll();setTimeout(webNotify,4000);setInterval(function(){if(!document.hidden)webNotify()},180000);setInterval(function(){if(!document.hidden)webPoll()},120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)webPoll()});return}
  if(!dbOn()||DBX.sub)return;DBX.sub=true;
  try{DBX.db.collection('residents').onSnapshot(function(snap){var m={};snap.docs.forEach(function(d){m[d.id]=d.data()});DBX.residents=m;renderResidents()},function(){})}catch(e){}
 }

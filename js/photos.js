@@ -167,7 +167,7 @@ function pcPull(){
   else if(s===null){try{localStorage.setItem(k,String(n))}catch(e){}}
  }).catch(function(){});
 }
-(function(){var t=setInterval(function(){if(phCloud()){clearInterval(t);pcPull();setInterval(function(){if(!document.hidden)pcPull()},60000)}},3000)})();
+(function(){var t=setInterval(function(){if(phCloud()){clearInterval(t);pcPull();setInterval(function(){if(!document.hidden)pcPull()},180000)}},3000)})();
 
 function pcReply(i){
  var c=PH.pc[i];if(!c)return;PH.rp={i:i,text:'謝謝你，收到很開心。'};
