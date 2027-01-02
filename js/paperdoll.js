@@ -101,7 +101,10 @@ spkShow=function(n){_spk(n);if(n==='我'&&S.av&&S.av.id==='pd'){var e=document.g
 
 /* ---------- 換裝畫面 ---------- */
 var PDUI={cat:'hair'};
-function pdSet(k,v){PD.cur[k]=v;S.av.pd=Object.assign({},PD.cur);scrDress(PDUI.cat)}
+function pdSet(k,v){
+ /* 穿洋裝／吊帶裙時，選褲子看不出變化 → 自動把上衣換成 T 恤來搭，並告訴使用者 */
+ if(k==='p'&&v&&PD.cur.t&&PD.items[PD.cur.t]&&PD.items[PD.cur.t].dress){PD.cur.t='top_tee';try{toast('洋裝不能搭褲子，已幫你換成 T 恤')}catch(e){}}
+ PD.cur[k]=v;S.av.pd=Object.assign({},PD.cur);scrDress(PDUI.cat)}
 function pdCat(c){scrDress(c)}
 function pdTogAcc(id){var A=pdAcc(PD.cur),i=A.indexOf(id);i>=0?A.splice(i,1):A.push(id);pdSet('a',A)}
 function pdTintList(kind){return kind==='hair'?AV_HAIR:AV_SHIRT}
