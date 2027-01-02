@@ -12,6 +12,16 @@ service cloud.firestore {
         && get(claimPath()).data.pinHash == resource.data.pinHash;
     }
 
+    /* 陣列欄位只能「原封不動」或「最多多一筆」，不能被別人清空或灌垃圾 */
+    function growOne(a, b) { return b.size() >= a.size() && b.size() <= a.size() + 1; }
+    function lampOk() {
+      let d = request.resource.data;
+      return signed() && d.keys().hasOnly(['n', 'last']) && d.last is string
+        && get(/databases/$(db)/documents/posts/$(d.last)).data.status == 'open'
+        && getAfter(/databases/$(db)/documents/posts/$(d.last)).data.status == 'done'
+        && owns(get(/databases/$(db)/documents/posts/$(d.last)).data.rid);
+    }
+
     match /residents/{rid} {
       allow read: if signed();
       allow create: if owns(rid);
@@ -46,8 +56,12 @@ service cloud.firestore {
     match /posts/{id} {
       allow read: if signed();
       allow create: if signed() && owns(request.resource.data.rid);
-      allow update: if isAdmin() || owns(resource.data.rid)
-        || (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resp', 'n']));
+      allow update: if isAdmin()
+        || (owns(resource.data.rid) && (resource.data.status != 'done' || request.resource.data.status == 'done'))
+        || (signed() && resource.data.status == 'open'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resp', 'n'])
+            && growOne(resource.data.resp, request.resource.data.resp)
+            && request.resource.data.n == request.resource.data.resp.size());
       allow delete: if isAdmin() || owns(resource.data.rid);
     }
     match /photos/{id} {
@@ -76,21 +90,26 @@ service cloud.firestore {
     }
     match /stats/{id} {
       allow read: if signed();
-      allow create: if signed() && id == 'lamps' && request.resource.data.n == 1;
-      allow update: if signed() && id == 'lamps' && request.resource.data.n == resource.data.n + 1;
+      allow create: if isAdmin() || (id == 'lamps' && request.resource.data.n == 1 && lampOk());
+      allow update: if isAdmin() || (id == 'lamps' && request.resource.data.n == resource.data.n + 1 && lampOk());
     }
     match /tips/{id} {
       allow read: if signed();
       allow create: if signed() && owns(request.resource.data.rid);
       allow update: if isAdmin() || owns(resource.data.rid)
-        || (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'cm']));
+        || (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'cm'])
+            && request.resource.data.cm.size() >= resource.data.cm.size()
+            && request.resource.data.cm.size() <= resource.data.cm.size() + 1
+            && request.resource.data.likes.size() >= resource.data.likes.size() - 1
+            && request.resource.data.likes.size() <= resource.data.likes.size() + 1);
       allow delete: if isAdmin() || owns(resource.data.rid);
     }
     match /cards/{id} {
       allow read: if signed();
       allow create: if signed() && owns(request.resource.data.rid);
       allow update: if isAdmin() || owns(resource.data.rid)
-        || (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies']));
+        || (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies'])
+            && growOne(resource.data.replies, request.resource.data.replies));
       allow delete: if isAdmin() || owns(resource.data.rid);
     }
   }

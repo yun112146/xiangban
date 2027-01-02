@@ -221,9 +221,9 @@ function confirmDone(id){
  var ref=db.collection('posts').doc(id);
  ref.get().then(function(d){
   if(!d.exists)throw new Error('gone');var was=d.data().status;
-  return ref.update({status:'done',doneTs:Date.now(),byLiaison:true}).then(function(){
-   if(was==='open')return db.collection('stats').doc('lamps').set({n:firebase.firestore.FieldValue.increment(1)},{merge:true});
-  });
+  var bt=db.batch();bt.update(ref,{status:'done',doneTs:Date.now(),byLiaison:true});
+  if(was==='open')bt.set(db.collection('stats').doc('lamps'),{n:firebase.firestore.FieldValue.increment(1),last:id},{merge:true});
+  return bt.commit();
  }).then(function(){toast('✅ 已完成，巷子亮了一盞燈');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))});
 }
 function noteEdit(id){

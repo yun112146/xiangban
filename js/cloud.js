@@ -151,9 +151,9 @@ var FBOPS={
    if(!d.exists||d.data().rid!==rid)throw fbErr(403,{});
    if(b.remove)return ref.delete();
    var was=d.data().status;
-   return ref.update({status:'done',doneTs:fbNow()}).then(function(){
-    if(was==='open')return FB.db.collection('stats').doc('lamps').set({n:firebase.firestore.FieldValue.increment(1)},{merge:true}).catch(function(){});
-   });
+   var bt=FB.db.batch();bt.update(ref,{status:'done',doneTs:fbNow()});
+   if(was==='open')bt.set(FB.db.collection('stats').doc('lamps'),{n:firebase.firestore.FieldValue.increment(1),last:b.id},{merge:true});
+   return bt.commit();
   });
  }).then(function(){return{ok:true}})},
  card_list:function(){return Promise.all([fbMyRid().catch(function(){return null}),fbAll('cards',300)]).then(function(r){
