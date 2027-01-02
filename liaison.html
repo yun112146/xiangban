@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>牽線人工作台｜巷伴</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#F4F8F5;color:#16452B;font-family:'Noto Sans TC',-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;font-size:18px;line-height:1.55}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid #CFE7D8;padding:10px 14px;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0;flex:1}
+header small{color:#5d7a69;font-weight:400;font-size:14px;display:block}
+.btn{border:2px solid #3FA766;background:#3FA766;color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;min-height:46px}
+.btn.ol{background:#fff;color:#1d6b3f}
+.btn.red{border-color:#c0392b;background:#fff;color:#c0392b}
+.btn.sm{padding:6px 12px;min-height:38px;font-size:16px}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 4px}
+nav button{border:2px solid #CFE7D8;background:#fff;color:#1d6b3f;border-radius:999px;padding:8px 16px;font-weight:700}
+nav button.on{background:#3FA766;border-color:#3FA766;color:#fff}
+nav b{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:#e8505b;color:#fff;font-size:14px;line-height:22px;text-align:center}
+nav button.on b{background:#fff;color:#e8505b}
+main{max-width:860px;margin:0 auto;padding:10px 14px 70px}
+.card{background:#fff;border:2px solid #E1EFE6;border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 6px rgba(22,69,43,.05)}
+.card h3{margin:0 0 4px;font-size:19px}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:700;margin-right:6px;background:#E4F3EA;color:#1d6b3f}
+.tag.need{background:#FFF0D6;color:#9a5b00}.tag.done{background:#DDE6F7;color:#2a4f9a}.tag.warn{background:#FFE0E0;color:#b3261e}
+.meta{color:#5d7a69;font-size:15px}
+.resp{border-left:4px solid #9fd2b4;background:#F4FAF6;border-radius:8px;padding:8px 12px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+textarea,input[type=text],input[type=password]{width:100%;font:inherit;border:2px solid #CFE7D8;border-radius:12px;padding:10px 12px}
+.empty{text-align:center;color:#5d7a69;padding:34px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.grid .card{margin:0}
+.grid img{width:100%;border-radius:10px;display:block;background:#eee}
+#login{max-width:420px;margin:12vh auto;padding:22px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#16452B;color:#fff;border-radius:12px;padding:10px 18px;z-index:9;display:none;max-width:90vw}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.sum div{background:#fff;border:2px solid #E1EFE6;border-radius:14px;padding:10px;text-align:center}
+.sum b{display:block;font-size:28px}
+.note{background:#FFFBEA;border:2px dashed #E8D48A;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:16px}
+</style></head><body>
+<div id="app"></div><div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+var CFG={apiKey:"AIzaSyDLUUBUTzUX-Py7aB-F_QXwYqkzu5WNSNE",authDomain:"xiangban-7d3e6.firebaseapp.com",projectId:"xiangban-7d3e6"},ADMIN='admin@xiangban.app';
+var $=function(s){return document.querySelector(s)},A=document.getElementById('app');
+var D={tab:'todo',posts:[],res:{},photos:[],cards:[],tips:[],msgs:[],thanks:[],lamps:0,err:''};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},2600)}
+function when(ts){if(!ts)return'—';var d=new Date(ts),z=function(n){return n<10?'0'+n:n};return (d.getMonth()+1)+'/'+d.getDate()+' '+z(d.getHours())+':'+z(d.getMinutes())}
+function nm(id){var r=D.res[id];return r&&r.name?r.name:'（已移除）'}
+var db,auth;
+function init(){
+ if(!window.firebase||!firebase.auth){A.innerHTML='<div class="card" style="margin:20px">連不到伺服器（沒載入到 Firebase）。請確認網路，再重新整理。</div>';return}
+ if(!firebase.apps.length)firebase.initializeApp(CFG);
+ db=firebase.firestore();auth=firebase.auth();
+ auth.onAuthStateChanged(function(u){if(u&&u.email===ADMIN)load();else loginView()});
+}
+function loginView(msg){
+ A.innerHTML='<div id="login" class="card"><h1 style="margin:0 0 6px;font-size:22px">🏮 牽線人工作台</h1><p class="meta" style="margin:0 0 14px">給據點工作人員使用，請輸入密碼。</p>'+
+ '<input id="pw" type="password" autocomplete="current-password" placeholder="密碼" onkeydown="if(event.key===\'Enter\')doLogin()"><p id="lm" style="color:#c0392b;min-height:1.5em;margin:8px 0">'+esc(msg||'')+'</p>'+
+ '<button class="btn" style="width:100%" onclick="doLogin()">進入</button></div>';
+}
+function doLogin(){
+ var pw=$('#pw').value;if(!pw)return;$('#lm').textContent='檢查中…';
+ auth.signInWithEmailAndPassword(ADMIN,pw).catch(function(e){
+  var c=e&&e.code||'',m='登入失敗，請再試一次。';
+  if(c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials')m='密碼不對。';
+  else if(c==='auth/user-not-found')m='還沒建立牽線人帳號。請到 Firebase → Authentication → 使用者，新增 '+ADMIN+'。';
+  else if(c==='auth/operation-not-allowed')m='還沒開啟「電子郵件／密碼」登入。請到 Firebase → Authentication → Sign-in method 開啟。';
+  else if(c==='auth/too-many-requests')m='輸錯太多次，請等幾分鐘再試。';
+  else if(c==='auth/network-request-failed')m='網路不通，請稍後再試。';
+  loginView(m);
+ });
+}
+function logout(){auth.signOut()}
+function all(col,lim){return db.collection(col).limit(lim||400).get().then(function(q){return q.docs.map(function(d){var o=d.data();o.id=d.id;return o})})}
+function load(){
+ A.innerHTML='<p class="empty">讀取中…</p>';
+ Promise.all([all('posts'),all('residents',500),all('photos',200),all('cards'),all('tips'),all('msgs',300),all('thanks',200),db.collection('stats').doc('lamps').get()]).then(function(r){
+  D.posts=r[0].sort(function(a,b){return b.ts-a.ts});D.res={};r[1].forEach(function(x){D.res[x.id]=x});
+  D.photos=r[2].sort(function(a,b){return (b.reports|0)-(a.reports|0)||b.ts-a.ts});
+  D.cards=r[3].sort(function(a,b){return b.ts-a.ts});D.tips=r[4].sort(function(a,b){return b.ts-a.ts});
+  D.msgs=r[5].sort(function(a,b){return b.ts-a.ts});D.thanks=r[6].sort(function(a,b){return b.ts-a.ts});
+  D.lamps=r[7].exists?(r[7].data().n|0):0;D.err='';render();
+ }).catch(function(e){A.innerHTML='<div class="card" style="margin:20px">讀取失敗：'+esc(e.code||e.message)+'<br><small>如果是 permission-denied，請確認已把最新的 firestore.rules 貼到 Firebase 規則並發布。</small><div class="row"><button class="btn" onclick="load()">再試一次</button><button class="btn ol" onclick="logout()">登出</button></div></div>'});
+}
+/* ---------- 畫面 ---------- */
+function pending(){return D.posts.filter(function(p){return p.status==='open'&&(p.resp||[]).length})}
+function waiting(){return D.posts.filter(function(p){return p.status==='open'&&!(p.resp||[]).length})}
+function reported(){return D.photos.filter(function(p){return (p.reports|0)>0})}
+function render(){
+ var tabs=[['todo','待處理',pending().length],['wait','等人回應',0],['done','已完成',0],['rep','被檢舉',reported().length],['content','內容管理',0],['res','居民',0],['sum','總覽',0]];
+ var h='<header><h1>🏮 牽線人工作台<small>只有牽線人看得到這一頁</small></h1><button class="btn ol sm" onclick="load()">重新整理</button><button class="btn ol sm" onclick="logout()">登出</button></header><nav>'+
+  tabs.map(function(t){return'<button class="'+(D.tab===t[0]?'on':'')+'" onclick="D.tab=\''+t[0]+'\';render()">'+t[1]+(t[2]?'<b>'+t[2]+'</b>':'')+'</button>'}).join('')+'</nav><main>'+view()+'</main>';
+ A.innerHTML=h;
+}
+function postCard(p,mode){
+ var need=p.kind!=='offer',rs=(p.resp||[]);
+ var h='<div class="card"><h3><span class="tag '+(need?'need':'')+'">'+(need?'🙋 我需要幫忙':'🤝 我可以幫忙')+'</span>'+(p.status==='done'?'<span class="tag done">已完成</span>':'')+esc(p.text)+'</h3>'+
+  '<div class="meta">'+esc(p.name||nm(p.rid))+(p.fam?'（幫 '+esc(p.who||'家人')+' 發）':'')+'　'+esc([p.day,p.period,p.dur,p.place].filter(Boolean).join('・'))+'　發佈 '+when(p.ts)+(p.doneTs?'　完成 '+when(p.doneTs):'')+'</div>'+(p.note?'<div class="meta">補充：'+esc(p.note)+'</div>':'');
+ if(rs.length){h+='<div style="margin-top:8px;font-weight:700">回應的人（'+rs.length+'）</div>'+rs.map(function(x){return'<div class="resp"><b>'+esc(x.name||nm(x.rid))+'</b>　<span class="meta">'+when(x.ts)+'</span><br>'+esc(x.text)+'<div class="row" style="margin-top:6px"><button class="btn red sm" onclick="delResp(\''+p.id+'\',\''+x.id+'\')">刪除這則回應</button></div></div>'}).join('')}
+ else if(mode!=='done')h+='<div class="meta" style="margin-top:8px">目前還沒有人回應。</div>';
+ if(p.lnote)h+='<div class="note">📝 牽線備註：'+esc(p.lnote)+'</div>';
+ h+='<div class="row">';
+ if(p.status==='open')h+='<button class="btn" onclick="confirmDone(\''+p.id+'\')">✅ 確認完成，點亮路燈</button>';
+ h+='<button class="btn ol" onclick="noteEdit(\''+p.id+'\')">📝 寫備註</button><button class="btn red" onclick="delPost(\''+p.id+'\')">🗑 刪除這則</button></div></div>';
+ return h;
+}
+function view(){
+ var t=D.tab,h='';
+ if(t==='todo'){var L=pending();h+='<p class="meta">有人回應了，等你約時間、陪第一次見面。見完面、事情完成後，按「確認完成」，巷子就會亮一盞燈。</p>';return h+(L.length?L.map(function(p){return postCard(p)}).join(''):'<p class="empty">目前沒有待處理的事 🌿</p>')}
+ if(t==='wait'){var W=waiting();return (W.length?W.map(function(p){return postCard(p)}).join(''):'<p class="empty">所有公佈欄的事都有人回應了</p>')}
+ if(t==='done'){var Dn=D.posts.filter(function(p){return p.status==='done'});return (Dn.length?Dn.map(function(p){return postCard(p,'done')}).join(''):'<p class="empty">還沒有完成的事</p>')}
+ if(t==='rep'){var R=reported();h+='<p class="meta">被居民按「檢舉」的照片。檢舉達 2 次，一般居民就已經看不到了；這裡你可以決定「下架」或「保留」。</p>';
+  return h+(R.length?'<div class="grid">'+R.map(function(p){return'<div class="card"><img data-ph="'+p.id+'" alt="" src="'+esc(p.th||'')+'"><div style="margin-top:8px"><span class="tag warn">被檢舉 '+(p.reports|0)+' 次</span></div><div>'+esc(p.cap||'（沒有說明）')+'</div><div class="meta">'+esc(p.tag||'')+' '+esc(p.place||'')+'　'+when(p.ts)+'</div><div class="meta">上傳者：'+esc(nm(p.rid))+'</div><div class="row"><button class="btn red sm" onclick="photoDel(\''+p.id+'\')">下架</button><button class="btn ol sm" onclick="photoKeep(\''+p.id+'\')">保留（清掉檢舉）</button></div></div>'}).join('')+'</div>':'<p class="empty">沒有被檢舉的照片 🌿</p>')}
+ if(t==='content'){
+  h+='<h2>📷 角落相簿（'+D.photos.length+'）</h2>'+(D.photos.length?'<div class="grid">'+D.photos.slice(0,24).map(function(p){return'<div class="card"><img src="'+esc(p.th||'')+'" alt=""><div>'+esc(p.cap||'（沒有說明）')+'</div><div class="meta">'+esc(nm(p.rid))+'　'+when(p.ts)+'</div><div class="row"><button class="btn red sm" onclick="photoDel(\''+p.id+'\')">刪除</button></div></div>'}).join('')+'</div>':'<p class="empty">沒有照片</p>');
+  h+='<h2>📮 解憂明信片（'+D.cards.length+'）</h2>'+(D.cards.length?D.cards.slice(0,30).map(function(c){return'<div class="card"><div>'+esc(c.text)+'</div><div class="meta">'+(c.anon?'匿名（實際：'+esc(nm(c.rid))+'）':esc(c.name||nm(c.rid)))+'　'+when(c.ts)+'　回覆 '+((c.replies||[]).length)+'</div>'+(c.replies||[]).map(function(x){return'<div class="resp">'+esc(x.name||nm(x.rid))+'：'+esc(x.text)+' <button class="btn red sm" onclick="cardRespDel(\''+c.id+'\',\''+x.id+'\')">刪</button></div>'}).join('')+'<div class="row"><button class="btn red sm" onclick="colDel(\'cards\',\''+c.id+'\')">刪除這張</button></div></div>'}).join(''):'<p class="empty">沒有</p>');
+  h+='<h2>💡 秘招分享（'+D.tips.length+'）</h2>'+(D.tips.length?D.tips.slice(0,30).map(function(c){return'<div class="card"><h3>'+esc(c.title)+'</h3><div>'+esc(c.text)+'</div><div class="meta">'+esc(c.name||nm(c.rid))+'　'+when(c.ts)+'</div><div class="row"><button class="btn red sm" onclick="colDel(\'tips\',\''+c.id+'\')">刪除</button></div></div>'}).join(''):'<p class="empty">沒有</p>');
+  h+='<h2>💬 串門子留言（'+D.msgs.length+'）</h2>'+(D.msgs.length?D.msgs.slice(0,40).map(function(c){return'<div class="card"><div>'+esc(c.text)+'</div><div class="meta">'+esc(nm(c.from))+' → '+esc(nm(c.to))+'　'+when(c.ts)+'</div><div class="row"><button class="btn red sm" onclick="colDel(\'msgs\',\''+c.id+'\')">刪除</button></div></div>'}).join(''):'<p class="empty">沒有</p>');
+  return h}
+ if(t==='res'){var ids=Object.keys(D.res).sort(function(a,b){return (D.res[a].ts||0)-(D.res[b].ts||0)});
+  return '<p class="meta">共 '+ids.length+' 位居民。「重設家門鑰匙」會產生新的 4 位數，請當面或電話告訴本人。</p>'+ids.map(function(id){var r=D.res[id];return'<div class="card"><h3>'+esc(r.name||'（無名）')+'　<span class="meta">'+esc(r.job||'')+'</span></h3><div class="meta">會：'+esc((r.skills||[]).join('、')||'—')+'　想學：'+esc((r.wants||[]).join('、')||'—')+'</div><div class="meta">方便時段：'+esc(r.time||'—')+'　加入 '+when(r.ts)+(r.ciDays?'　澆水 '+r.ciDays+' 天':'')+'</div><div class="row"><button class="btn ol sm" onclick="resetPin(\''+id+'\')">重設家門鑰匙</button><button class="btn red sm" onclick="delRes(\''+id+'\')">移除這位居民</button></div></div>'}).join('')}
+ if(t==='sum'){var open=D.posts.filter(function(p){return p.status==='open'}).length,done=D.posts.filter(function(p){return p.status==='done'}).length;
+  return'<div class="sum"><div><b>'+Object.keys(D.res).length+'</b>居民</div><div><b>'+D.lamps+'</b>亮了的燈</div><div><b>'+open+'</b>進行中</div><div><b>'+done+'</b>已完成</div><div><b>'+D.thanks.length+'</b>感謝卡</div><div><b>'+D.photos.length+'</b>照片</div></div>'+
+  '<h2>💌 最近的感謝卡</h2>'+(D.thanks.slice(0,10).map(function(x){return'<div class="card"><b>'+esc(x.fromName||nm(x.from))+'</b> 謝謝 <b>'+esc(x.toName||nm(x.to))+'</b>：'+esc(x.text)+'<div class="meta">'+when(x.ts)+'</div></div>'}).join('')||'<p class="empty">還沒有</p>')}
+ return h;
+}
+/* ---------- 動作 ---------- */
+function ask(t){return confirm(t)}
+function confirmDone(id){
+ if(!ask('確認這件事已經完成了嗎？\n按下去巷子會亮一盞燈。'))return;
+ var ref=db.collection('posts').doc(id);
+ ref.get().then(function(d){
+  if(!d.exists)throw new Error('gone');var was=d.data().status;
+  return ref.update({status:'done',doneTs:Date.now(),byLiaison:true}).then(function(){
+   if(was==='open')return db.collection('stats').doc('lamps').set({n:firebase.firestore.FieldValue.increment(1)},{merge:true});
+  });
+ }).then(function(){toast('✅ 已完成，巷子亮了一盞燈');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))});
+}
+function noteEdit(id){
+ var p=D.posts.filter(function(x){return x.id===id})[0],v=prompt('牽線備註（只有你看得到，例如：週三下午 2 點據點見）',p&&p.lnote||'');
+ if(v===null)return;db.collection('posts').doc(id).update({lnote:String(v).slice(0,120)}).then(function(){toast('已存備註');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))});
+}
+function delPost(id){if(!ask('確定刪除這則公佈欄？刪掉就不能復原。'))return;db.collection('posts').doc(id).delete().then(function(){toast('已刪除');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))})}
+function delResp(pid,rid){
+ if(!ask('刪除這則回應？'))return;var ref=db.collection('posts').doc(pid);
+ db.runTransaction(function(t){return t.get(ref).then(function(d){var rs=(d.data().resp||[]).filter(function(x){return x.id!==rid});t.update(ref,{resp:rs,n:rs.length})})}).then(function(){toast('已刪除');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))});
+}
+function cardRespDel(cid,rid){
+ if(!ask('刪除這則回覆？'))return;var ref=db.collection('cards').doc(cid);
+ db.runTransaction(function(t){return t.get(ref).then(function(d){t.update(ref,{replies:(d.data().replies||[]).filter(function(x){return x.id!==rid})})})}).then(function(){toast('已刪除');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))});
+}
+function colDel(col,id){if(!ask('確定刪除？不能復原。'))return;db.collection(col).doc(id).delete().then(function(){toast('已刪除');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))})}
+function photoDel(id){if(!ask('確定下架這張照片？'))return;Promise.all([db.collection('photos').doc(id).delete(),db.collection('photoimg').doc(id).delete().catch(function(){})]).then(function(){toast('已下架');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))})}
+function photoKeep(id){db.collection('photos').doc(id).update({reports:0}).then(function(){toast('已保留');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))})}
+function hash(pin,rid){var s=String(pin)+':'+rid+':xb1';return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')})}
+function resetPin(id){
+ if(!ask('重設「'+nm(id)+'」的家門鑰匙？\n對方原本的手機會被登出，需要用新的 4 位數重新進入。'))return;
+ var pin=String(Math.floor(1000+Math.random()*9000));
+ hash(pin,id).then(function(h){return db.collection('secrets').doc(id).update({pinHash:h,owners:[]})}).then(function(){alert('「'+nm(id)+'」的新家門鑰匙：'+pin+'\n\n請當面或電話告訴本人，這個畫面關掉就看不到了。')}).catch(function(e){toast('沒成功：'+(e.code||e.message))});
+}
+function delRes(id){
+ if(!ask('確定移除「'+nm(id)+'」？他的房子、進度都會消失，不能復原。'))return;
+ Promise.all([db.collection('progress').doc(id).delete(),db.collection('residents').doc(id).delete(),db.collection('secrets').doc(id).delete()]).then(function(){toast('已移除');load()}).catch(function(e){toast('沒成功：'+(e.code||e.message))});
+}
+init();
+</script></body></html>
